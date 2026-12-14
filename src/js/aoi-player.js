@@ -9,7 +9,7 @@ const openHello=(()=>{
   i=bound(Math.round(i),0,189);
   if(!force&&i===cur)return;
   cur=i;
-  AoiHello.paint(canvas,i,mode,pressed('Rig'));
+  AoiHello.paint(canvas,i,mode,pressed('Rig'),true,pressed('Loop'));
   seek.value=i;
   const sec=i/25;
   el('Index').textContent=String(i).padStart(3,'0')+' F';
@@ -80,7 +80,7 @@ const openHello=(()=>{
  });
  el('Png').onclick=()=>{
   pauseClip();const still=document.createElement('canvas');
-  still.width=1440;still.height=1800;AoiHello.paint(still,cur,mode,false);
+  still.width=1440;still.height=1800;AoiHello.paint(still,cur,mode,false,true,pressed('Loop'));
   const filename='Mimo-Aoi-'+String(cur).padStart(3,'0')+'.png';
   still.toBlob(blob=>blob&&download(blob,filename),'image/png')
  };

@@ -23,11 +23,24 @@ const drawAoiLip=(()=>{
   }
   return total?result.map(n=>n/total):keys.talk
  }
+ // At rest the source illustration contains its own closed lip. Blend the
+ // complete rendered lip as one unit over the last few pixels of travel.
+ let lipPatch;
  return function drawAoiLip(g,open,vowel,smile,surprise){
   const q=Math.max(0,Math.min(1,open||0));
-  if(!q&&!smile&&!surprise)return;
+  const joy=bound(Number(smile)||0);
+  if(!q&&!joy)return;
   const [width,height,lift,corner,round,teeth,tongue]=pose(vowel,surprise);
-  const morph=q*(2-q),R=round*morph,joy=smile?1:0;
+  const mix=ease(Math.max(q/.062,joy/.34));
+  const target=g;
+  if(mix<1){
+   if(!lipPatch){
+    const patch=document.createElement('canvas');
+    patch.width=232;patch.height=156;lipPatch=patch.getContext('2d')
+   }
+   g=lipPatch;g.setTransform(1,0,0,1,-511,-964);g.clearRect(511,964,232,156)
+  }
+  const morph=q*(2-q),R=round*morph;
   const W=71.5+(width-71.5)*morph+joy*(7-5*R);
   const H=height*q,top=-lift*q,low=top+H;
   const edge=-12.5+(corner+12.5)*morph-joy*(6-5*R);
@@ -89,11 +102,11 @@ const drawAoiLip=(()=>{
   g.restore();
   const ink=g.createLinearGradient(-W,0,W,0);
   for(const [x,color] of [[0,'#220b15'],[.27,'#692032'],[.5,'#902f3d'],[.73,'#692032'],[1,'#220b15']])ink.addColorStop(x,color);
-  g.lineWidth=2.2+.55*q;g.strokeStyle=ink;g.stroke(rim);
+  g.lineWidth=2.0+.75*q;g.strokeStyle=ink;g.stroke(rim);
   g.strokeStyle='#903c48';g.lineWidth=1.85+.55*q;g.globalAlpha=q;g.stroke(bottom);g.globalAlpha=1;
   for(const s of [-1,1]){
    g.save();g.translate(W*s,edge);g.rotate(s*(-.42+.54*R));
-   ellipse(0,0,3.1-1.35*R,2.05-.65*R,'#3e1420');
+   ellipse(0,0,4.2-1.1*morph-1.35*R,2.05-.65*R,'#3e1420');
    g.restore()
   }
   const shine=low+9.5;
@@ -101,6 +114,9 @@ const drawAoiLip=(()=>{
   ellipse(-W*.046,shine+.1,1.8,1.22,'#fff2ed');
   ellipse(-W*.145,shine-.6,1.15,.85,'#fff5ed');
   g.restore()
+  if(mix<1){
+   target.save();target.globalAlpha*=mix;target.drawImage(g.canvas,511,964);target.restore()
+  }
  }
 })();
 

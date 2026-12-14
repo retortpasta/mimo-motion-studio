@@ -5,7 +5,7 @@ function paintPrint(bl,m,a,dt){
  const focus=closeReview||touchTest||s.bust&&reviewStart===null&&!neutralSheet;
  const autoWide=focus&&!closeReview&&!touchTest&&s.playDemo&&!feed?bump(autoClock%15,3.68,4.91,6.60,7.68):0;
  const f=(focus?Math.min(W/(706+627*autoWide),(H-inset)/615):Math.min(W/1360,(H-inset)/1740))*s.zoom;
- c.translate(W*(.5+s.x)-217.5*f,focus?H*s.y+52*f:(H-inset)*.5+H*s.y-665*f);
+ c.translate(W*(.5+s.x)-217.5*f,focus?H*s.y+52*f:(H-inset)*.5+H*s.y-630*f);
  c.scale(f,f);
  if(neutralSheet&&!blue()){c.drawImage(sheetRig.master,0,0);return}
  if(reviewStart===null){

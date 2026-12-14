@@ -23,7 +23,9 @@ const AoiProject=(()=>{
  }
  function mesh(p,open=0,blink=0,surprised=false){
   const tx=bound(p.yaw,-1,1),ty=bound(p.nod,-1,1);
-  const a=tx*15*rad,b=ty*10*rad;
+  // A waist bow adds pitch to the head's local nod.
+  const bow=p.bowDepth||0;
+  const a=tx*15*rad,b=(ty*10+bow*13.5)*rad;
   const C=Math.cos(a),S=Math.sin(a),T=Math.sin(b),U=Math.cos(b);
   const sign=Math.sign;
   const jaw=open*9;
@@ -59,7 +61,10 @@ const AoiProject=(()=>{
    const close=1-exterior;
    let xx=(X*C+Z*S)*scale;
    xx-=X*tx*tx*(.091*eyeBand+.025*taper)*(1-chin)*close;
-   let yy=760+(dy*U+zi*T*.84)*scale;
+   // Keep the nose readable at a steep pitch. Limit only the projected
+   // relief in Y so the bridge cannot fold back into the upper lip.
+   const relief=(1-exterior)*(1-ease((r-14)/158))*bump(y,753,870,921,1022);
+   let yy=760+(dy*U+(zi-121*bow*relief)*T*.84)*scale;
    yy+=jaw*ease((y-940)/215)*(1-ease((r-100)/155));
    // Skull carries the roots. Mid lengths and tips react to different
    // frequencies. The crescent and its pins move with the hair at the temple.

@@ -25,7 +25,9 @@ function sleevePose(state,dt){
   if(name==='fold')fs=1-.33*bump(when,.48,1.08,2.18,2.90);
   if(name==='raise'&&(!feed||reviewStart!==null)){
    const open=bump(when,.79,1.34,2.07,2.77);
-   if(open>0)state.palmIndex=10+Math.round(open*7);
+   // Aoi interpolates the palm mesh continuously. The original sprite atlas
+   // still uses discrete poses.
+   if(open>0)state.palmIndex=10+(blue()?open*7:Math.round(open*7));
   }
   bend=-.13+flex+idle*.12+.29*B.flight+.13*B.crouch;
   wrist=turn-.09*B.flight;

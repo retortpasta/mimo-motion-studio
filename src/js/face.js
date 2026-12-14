@@ -7,7 +7,7 @@ const Aoi18=(()=>{
   const gy=bound((p.eyeV||0)*10-4.2*p.nod,-11,11);
   const spark=bound(-p.slosh*.37,-2.5,2.5);
   const vowel=p.vowel||'';
-  const key=[gx,gy,spark,blink*88,open*88,Number(smile),Number(surprise),p.yaw*37,p.nod*31,p.end,p.bangs].map(x=>Math.round(x*2)).join(',')+JSON.stringify(vowel);
+  const key=[gx,gy,spark,blink*88,open*88,smile*80,Number(surprise),p.yaw*37,p.nod*31,p.end,p.bangs].map(x=>Math.round(x*2)).join(',')+JSON.stringify(vowel);
   if(key===layer.key)return layer.face;
   if(!layer.face){
    const z=layer.face=document.createElement('canvas');z.width=z.height=1254;z.stamp=1
@@ -24,7 +24,7 @@ const Aoi18=(()=>{
   g.save();g.globalCompositeOperation='source-atop';
   for(let side of [-1,1]){
    const far=Math.max(0,turn*side),near=Math.max(0,-turn*side);
-   shade(627+side*190,891-4*blink,143,100,'#e96368',.045+.046*open+.062*far);
+   shade(627+side*190,891-4*blink-10*smile,143,100,'#e96368',.045+.046*open+.062*far+.061*smile);
    shade(627+side*164,851,103,34,'#fffef7',.18*near+.041);
    shade(627+side*258,928,111,139,'#bd625b',.045+.17*far,-side*.24);
    shade(627+side*165,1002,94,106,'#f5a59b',.056*near);
@@ -58,16 +58,19 @@ const Aoi18=(()=>{
  function render(bl,m,gpu){
   init();
   const p=stance,base=sheetPoint(217,AoiRig.y(174));
-  const px=base.x+p.leadX+21*Math.sin(p.roll),py=base.y+p.leadY*.65;
+  const px=base.x+p.leadX+21*Math.sin(p.roll),py=base.y+p.leadY*.65+13*(p.bowDepth||0);
   const neck=sheetPoint(217,AoiRig.y(170));
   const nod=bound(p.nod,-1,1),turn=bound(p.yaw,-1,1);
-  const smile=B.smile||s.face===1,surprised=s.face===2;
+  // The greeting has a continuous joy track. Keep its eyelids, cheeks and
+  // mouth on the same curve, including while reopening after the bow.
+  const smile=s.face===1?1:bound(p.joy??(B.smile?1:0)),surprised=s.face===2;
   const lid=bound(bl*1.03),open=bound(m);
   const warp=AoiPlanes.project(p,open,lid,surprised);
   const chin=warp.face(627,1175);
-  const sy=.208*(1-.073*B.bow-.022*B.nod);
-  const place=()=>{c.translate(px,py);c.rotate(p.roll);c.scale(.218,sy);c.translate(-627,-1175)};
-  const hx=(chin.x-627)*.218,hy=(chin.y-1175)*sy;
+  const forward=p.bowDepth||0;
+  const sx=.218*(1+.044*forward),sy=.208*(1-.032*forward-.022*B.nod);
+  const place=()=>{c.translate(px,py);c.rotate(p.roll);c.scale(sx,sy);c.translate(-627,-1175)};
+  const hx=(chin.x-627)*sx,hy=(chin.y-1175)*sy;
   const dx=hx*Math.cos(p.roll)-hy*Math.sin(p.roll),dy=hx*Math.sin(p.roll)+hy*Math.cos(p.roll);
   const tx=px+dx*.22,ty=py-42;
   c.save();place();

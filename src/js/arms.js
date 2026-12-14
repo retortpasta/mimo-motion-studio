@@ -13,8 +13,20 @@ function sheetGesture(state,name,time){
  if(!keys||time<0||time>keys.at(-1)[0]||(name==='wave'&&right))return [0,0,0];
  const end=keys.findIndex(k=>k[0]>=time);
  if(end<1)return [0,0,0];
- const a=keys[end-1],b=keys[end],q=ease((time-a[0])/(b[0]-a[0]));
- if(name==="raise"||name==="fold"||name==="reach")return [1,2,3].map(i=>a[i]+(b[i]-a[i])*q);
- return [1,2,3].map(i=>(a[i]+(b[i]-a[i])*q)*(right?(i===1?.91:.95):1));
+ const a=keys[end-1],b=keys[end],span=b[0]-a[0],q=(time-a[0])/span;
+ // Use one tangent on either side of each key. Only holds and changes
+ // of direction come to rest. Uneven key timing is measured in seconds.
+ function tangent(j,i){
+  if(j<=0||j>=keys.length-1)return 0;
+  const l=keys[j-1],m=keys[j],r=keys[j+1];
+  const h0=m[0]-l[0],h1=r[0]-m[0];
+  const prev=(m[i]-l[i])/h0,next=(r[i]-m[i])/h1;
+  if(prev*next<=0)return 0;
+  const w0=h0+2*h1,w1=2*h0+h1;
+  return (w0+w1)/(w0/prev+w1/next)
+ }
+ return [1,2,3].map(i=>{
+  const offset=span*q*(1-q)*((1-q)*tangent(end-1,i)-q*tangent(end,i));
+  return a[i]+(b[i]-a[i])*ease(q)+offset
+ })
 }
-

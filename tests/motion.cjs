@@ -35,3 +35,34 @@ assert.ok(poses[150].bow>.94);
 assert.equal(poses.at(-1).mouth,0);
 assert.equal(poses.at(-1).bow,0);
 console.log('OK — script syntax, speech, eye lead, hand, bow and rest');
+
+// Repeating the greeting adds a glance without changing the one-shot ending.
+assert.ok(Math.abs(cue(7.56).head)<.001);
+assert.ok(cue(7.08,true).eyes>.46 && cue(7.08,true).head<.10);
+for(const key of ['head','eyes','lean','pitch','roll','blink','mouth','bow']){
+  assert.ok(Math.abs(cue(track.duration,true)[key]-cue(0)[key])<1e-6, key);
+}
+assert.ok(Math.min(...poses.map(p=>p.fore))>=.59);
+
+// Evaluate both sides of each interior key. Monotone intervals must not
+// acquire a stop, and the interpolator may not overshoot either endpoint.
+const gestures=vm.runInNewContext(read('src/js/arms.js')+'\n({sheetGesture,sheetGestures})',{ease});
+for(const [name,keys] of Object.entries(gestures.sheetGestures)){
+  function value(t){return gestures.sheetGesture({side:-1},name,t);}
+  const dt=1e-5;
+  for(let j=1;j<keys.length;j++){
+    const a=keys[j-1],b=keys[j];
+    for(let k=0;k<3;k++){
+      for(let s=1;s<20;s++){
+        const q=value(a[0]+(b[0]-a[0])*s/20)[k];
+        assert.ok(q>=Math.min(a[k+1],b[k+1])-1e-10 && q<=Math.max(a[k+1],b[k+1])+1e-10);
+      }
+      if(j===keys.length-1)continue;
+      const v0=(value(b[0])[k]-value(b[0]-dt)[k])/dt;
+      const v1=(value(b[0]+dt)[k]-value(b[0])[k])/dt;
+      assert.ok(Math.abs(v0-v1)<.005, name+' tangent at '+b[0]);
+      if((b[k+1]-a[k+1])*(keys[j+1][k+1]-b[k+1])>0)assert.ok(Math.abs(v0)>.0005);
+    }
+  }
+}
+console.log('OK — loop gaze, forearm projection and continuous arm speeds');

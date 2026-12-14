@@ -79,14 +79,18 @@ const AoiEyes18=(()=>{
   pix.fill(0);
   const rim=layer.rim=new Path2D(),fold=layer.fold=new Path2D(),aperture=layer.aperture=new Path2D();
   const lowerLine=[];
-  const thickness=1-(smile?.12:.23)*b;
+  const thickness=1-(.23-.11*smile)*b;
   for(let j=0;j<W;j++){
    const {x,u,low,f}=cols[j],w=4*f*(1-f);
    const edge=bound((364-x)/69);
-   const close=smile?799-9*f-33*w:786-1*f+25*w;
-   const angle=u+(close-u)*b;
-   const U=(x<364?u+b*(close-758)-b*edge*(smile?3:11):angle)-(surprised?8*w*(1-b):0);
-   const D=low+(close-low)*b+(surprised?3*w*(1-b):0);
+   // A lifted cheek supports the lower lid before the eye closes. Both
+   // lids approach a shared arc so changing expression cannot split them.
+   const close=786-f+25*w+smile*(13-8*f-58*w);
+   const cheek=smile*(1-b)*w;
+   const U=(x<364?u+b*(close-758)-b*edge*(11-8*smile):u+(close-u)*b)
+     +2.5*cheek-(surprised?8*w*(1-b):0);
+   const D=low+(close-low)*b-13*cheek+(surprised?3*w*(1-b):0);
+   cols[j].lashY=U;
    if(x>=364&&x<=552){
     lowerLine.push([x,D]);if(x===364)fold.moveTo(x,U-25);else fold.lineTo(x,U-25-b*4*w);
     if(x===364){rim.moveTo(x,U);aperture.moveTo(x,U-1)}
@@ -110,7 +114,13 @@ const AoiEyes18=(()=>{
     }
     const a=ink[si+3]*(1-frac),d=ink[si+W*4+3]*frac;
     if(a+d===0)continue;
-    for(let k=0;k<3;k++)pix[di+k]=(ink[si+k]*a+ink[si+W*4+k]*d)/(a+d);
+    // The painted lash's specular highlight rolls away as the lid lowers.
+    const matte=lower?0:ease((b-.22)/.7)*ease((x-404)/35)*ease((512-x)/36);
+    for(let k=0;k<3;k++){
+     const col=(ink[si+k]*a+ink[si+W*4+k]*d)/(a+d);
+     const tint=k===0?46:k===1?24:47;
+     pix[di+k]=col+matte*(Math.min(col,tint)-col)
+    }
     pix[di+3]=(a+d)*fade
    }
   }
@@ -156,12 +166,10 @@ const AoiEyes18=(()=>{
   if(b>.24){
    // As the lid turns over the eye, the fine hairs sweep down with the lash line.
    const w=ease((b-.24)/.73);
-   g.globalAlpha=w*(smile?.57:.87);
+   g.globalAlpha=w*(.87-.30*smile);
    g.fillStyle='#301426';
-   const arc=(x)=>{let f=bound((x-364)/188);return (smile?799-9*f-132*f*(1-f):786-f+100*f*(1-f))};
    for(const x of [373,389,412,434,467]){
-    const y=arc(x),c=1-(x-366)/130;
-    const root=layer.cols[x-L].u+(y-layer.cols[x-L].u)*b;
+    const root=layer.cols[x-L].lashY,c=1-(x-366)/130;
     let p=new Path2D();
     p.moveTo(x-7,root-2);p.quadraticCurveTo(x-11*c,root+3,x-16*c,root+5+c*4);
     p.quadraticCurveTo(x-5*c,root+1,x+6,root-2);p.closePath();g.fill(p)

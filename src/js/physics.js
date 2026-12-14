@@ -47,6 +47,9 @@ function followStep(dt,angle){
  const lean=hips+bank*263+10*diff+10*chest;
  const tilt=-.017*diff-.022*hip-.008*g*sin(.83*t);
  const compression=42*B.crouch+7*B.impact;
+ // Project the torso around the waist. The head dips a little after
+ // the clavicles and settles independently when the torso straightens.
+ const bowDepth=blue()?bound(move('bowDepth',B.bow,17.8,.83)):0;
  const dip=47*B.bow+10*B.nod-.22*B.rise-6*reach+6*B.crouch+3.4*(chest*chest);
  const leadX=bound((head-chest)*12+5*yaw,-10,10);
  const leadY=bound(B.headY*.25-.008*grabY*dial+1.8*sin(t*2.3)*g,-5,7);
@@ -80,7 +83,7 @@ function followStep(dt,angle){
  const settle=move('settle',sleeve,8.2*loose,.7);
  const slosh=move('glints',bound(-.25*spr.fixate.v-.021*vx,-9,9)*dial,19*loose,.74);
  B.bobX=air*hairEnd;B.bobY=air*fall;B.sway=air*spread;
- B.rig={hips,lean,bank,tilt,dip,compression,collarL,collarR,load:bound(hips/27,-1,1),
+ B.rig={hips,lean,bank,tilt,dip,bowDepth,compression,collarL,collarR,load:bound(hips/27,-1,1),
    leadX,leadY,yaw,nod,roll,eyeV:v,vowel:blue()&&reviewStart===null?AoiSpeech.choose(dt,B.lip):'',eye:bound((helloNow?1:.65)*eye+.42*u,-1,1),slosh,
    mid:air*hairMid,end:air*hairEnd,back:air*rearEnd,rear:air*rearMid,bangs:air*fringe,
    fall:air*fall,fan:air*spread,hem:waist*cloth,clothX:clothX*cloth,clothY:clothY*cloth,
@@ -103,6 +106,9 @@ function sheetPoint(x,y){
  let dy=(1-leg)*p.compression+p.dip*upper+dx0*roll;
  dy+=knee*(6*forward-11*B.tuck)+leg*B.tuck*(-10-3*side);
  if(y<766){
+  const bow=(p.bowDepth||0)*upper;
+  dx+=dx0*.035*bow;
+  dy+=bow*(5+5*ease(z/108));
   const outside=ease((z-18)/112), arm=dx0<0?p.collarL:p.collarR;
   const joint=outside*bump(y,240,310,354,530);
   const fabric=bump(y,289,388,477,607);
