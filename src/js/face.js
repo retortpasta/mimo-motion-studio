@@ -58,7 +58,8 @@ const Aoi18=(()=>{
  function render(bl,m,gpu){
   init();
   const p=stance,base=sheetPoint(217,AoiRig.y(174));
-  const px=base.x+p.leadX+21*Math.sin(p.roll),py=base.y+p.leadY*.65+13*(p.bowDepth||0);
+  const forward=bound(p.bowDepth||0);
+  const px=base.x+p.leadX+21*Math.sin(p.roll),py=base.y+p.leadY*.65+7*forward;
   const neck=sheetPoint(217,AoiRig.y(170));
   const nod=bound(p.nod,-1,1),turn=bound(p.yaw,-1,1);
   // The greeting has a continuous joy track. Keep its eyelids, cheeks and
@@ -67,8 +68,10 @@ const Aoi18=(()=>{
   const lid=bound(bl*1.03),open=bound(m);
   const warp=AoiPlanes.project(p,open,lid,surprised);
   const chin=warp.face(627,1175);
-  const forward=p.bowDepth||0;
-  const sx=.218*(1+.044*forward),sy=.208*(1-.032*forward-.022*B.nod);
+  // The head comes slightly closer, without widening the jaw or
+  // applying a second vertical squash on top of its perspective.
+  const zoom=1+.012*forward;
+  const sx=.218*zoom,sy=.208*zoom;
   const place=()=>{c.translate(px,py);c.rotate(p.roll);c.scale(sx,sy);c.translate(-627,-1175)};
   const hx=(chin.x-627)*sx,hy=(chin.y-1175)*sy;
   const dx=hx*Math.cos(p.roll)-hy*Math.sin(p.roll),dy=hx*Math.sin(p.roll)+hy*Math.cos(p.roll);

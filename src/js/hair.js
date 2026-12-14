@@ -124,9 +124,9 @@ const AoiPlanes=(()=>{
   return {plate,rear:R,locks:F}
  }
  function project(p,open,blink,surprise){
-  const yaw=bound(p.yaw,-1,1),pitch=bound(p.nod,-1,1),bow=p.bowDepth||0;
+  const yaw=bound(p.yaw,-1,1),pitch=bound(p.nod,-1,1),bow=bound(p.bowDepth||0);
   const pose=Object.create(p);
-  Object.assign(pose,{mid:p.mid*.79,back:p.back*.87,end:p.end*.84,bangs:p.bangs*.65,fall:p.fall*.85,rear:p.rear*.75,fan:p.fan*.92});
+  Object.assign(pose,{liveFace:true,mid:p.mid*.79,back:p.back*.87,end:p.end*.84,bangs:p.bangs*.65,fall:p.fall*.85,rear:p.rear*.75,fan:p.fan*.92});
   const weights={A:1,I:.24,U:.35,E:.62,O:.93};
   let depth=weights[p.vowel]??.84;
   if(p.vowel&&typeof p.vowel==='object'){
@@ -139,10 +139,10 @@ const AoiPlanes=(()=>{
   function face(x,y){
    const q=original(x,y);
    const d=x-627,r=abs(d),side=Math.sign(d);
-   // Give the crown room above the brow as the face rotates downward.
-   q.y+=bow*(30*bump(y,160,575,850,1280)-68*(1-ease(y/410)));
-   const ends=ease((r-220)/183)*ease((y-561)/456);
-   q.y+=bow*ends*44;q.x-=side*bow*ends*15;
+   // Only loose lengths slide forward. Keep the face, its lip anchor
+   // and the crown in one coordinate space throughout the bow.
+   const ends=ease((r-250)/153)*ease((y-561)/456);
+   q.y+=bow*ends*21;q.x-=side*bow*ends*8;
    const near=-side*yaw,far=-near;
    const jaw=ease((y-910)/250);
    const band=bump(y,784,928,1043,1174);
@@ -159,7 +159,7 @@ const AoiPlanes=(()=>{
    // the muzzle. The far corner turns away, the close cheek lifts a little.
    const lip=bump(y,937,997,1074,1146)*(1-ease((r-81)/96));
    const xLip=mouth.x+5*yaw+d*(.916-.079*yaw*yaw-.00106*d*yaw)-yaw*(y-1020)*.098;
-   const yLip=mouth.y+(y-1020)*(.866+open*depth*.046-.155*bow)+yaw*d*(.024-.042*pitch);
+   const yLip=mouth.y+(y-1020)*(.866+open*depth*.046)+yaw*d*(.024-.042*pitch);
    q.x+=(xLip-q.x)*lip;
    q.y+=(yLip-q.y)*lip;
    if(p.raiseBrow||p.joy){
@@ -176,7 +176,7 @@ const AoiPlanes=(()=>{
    const w=t;
    const scale=.916+.119*ease((abs(d)-237)/272);
    const dx=-yaw*22+t*(2.85*p.back+bound(d/80,-1,1)*p.fan*1.65);
-   const baseY=1175+(AoiRig.hairY(y)-174)*AoiRig.k/.208+bow*34;
+   const baseY=1175+(AoiRig.hairY(y)-174)*AoiRig.k/.208+bow*28;
    q.x+=(627+scale*d+dx-q.x)*w;
    q.y+=(baseY-pitch*8+p.fall*2.35-q.y)*w;
    return q
@@ -187,7 +187,7 @@ const AoiPlanes=(()=>{
    const k=ease((y-812)/140)*ease((334-r)/115)*ease((r-57)/125);
    const tip=bound(1.73*p.end+.35*p.mid,-24,24);
    q.x+=b*(8*yaw+bound(2.9*p.bangs,-22,22))+k*(tip+8*yaw+side*2*p.fan);
-   q.y+=bow*(b*14+k*22)+b*(pitch*12+p.fall*.94)+k*(p.fall*1.6+side*tip*.20+pitch*5);
+   q.y+=bow*(b*9+k*12)+b*(pitch*12+p.fall*.94)+k*(p.fall*1.6+side*tip*.20+pitch*5);
    return q
   }
   return {face,front,back}

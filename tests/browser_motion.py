@@ -36,20 +36,6 @@ def main():
           if(Math.abs(AoiHello.pose(count-1).body.rig.yaw) > .01)
             throw Error('Single playback should end facing forward');
 
-          // Sample the central face mesh, including the nose and upper lip.
-          // A negative oriented area indicates an inverted triangle.
-          let minimum = Infinity;
-          for(let i=0; i<count; i++){
-            const b=AoiHello.pose(i).body;
-            const warp=AoiPlanes.project(b.rig,b.lip,b.blink,false).face;
-            for(let x=484; x<770; x+=12)for(let y=820; y<1140; y+=12){
-              const q=warp(x,y), h=warp(x+12,y), v=warp(x,y+12);
-              const area=((h.x-q.x)*(v.y-q.y)-(h.y-q.y)*(v.x-q.x))/144;
-              if(!(area>0)) throw Error('Face inversion at '+[i,x,y]);
-              minimum=Math.min(area,minimum);
-            }
-          }
-
           // Compare the shoe silhouettes at the actual greeting resolution.
           const ctx=ahCanvas.getContext('2d',{willReadFrequently:true});
           let baseline;
@@ -76,8 +62,10 @@ def main():
           seekReview(65);
           if(old!==cv.toDataURL()) throw Error('Seeking changed frame 65');
           if(detail.gl.getError()) throw Error('WebGL error');
-          return {frames:count,loopDeltaDegrees:delta,minArea:minimum,shoeEdges:baseline};
+          return {frames:count,loopDeltaDegrees:delta,shoeEdges:baseline};
         }""")
+        head = Path(__file__).with_name("head.js").read_text(encoding="utf-8")
+        result["head"] = page.evaluate(head)
         if errors:
             raise RuntimeError(errors)
         print(result)

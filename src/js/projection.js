@@ -23,9 +23,10 @@ const AoiProject=(()=>{
  }
  function mesh(p,open=0,blink=0,surprised=false){
   const tx=bound(p.yaw,-1,1),ty=bound(p.nod,-1,1);
-  // A waist bow adds pitch to the head's local nod.
-  const bow=p.bowDepth||0;
-  const a=tx*15*rad,b=(ty*10+bow*13.5)*rad;
+  // Project the live face around the neck. Most of a bow is already
+  // carried by the torso and neck, so only a small extra pitch remains.
+  const bow=bound(p.bowDepth||0);
+  const a=tx*15*rad,b=(ty*10+bow*5.25)*rad;
   const C=Math.cos(a),S=Math.sin(a),T=Math.sin(b),U=Math.cos(b);
   const sign=Math.sign;
   const jaw=open*9;
@@ -61,10 +62,19 @@ const AoiProject=(()=>{
    const close=1-exterior;
    let xx=(X*C+Z*S)*scale;
    xx-=X*tx*tx*(.091*eyeBand+.025*taper)*(1-chin)*close;
-   // Keep the nose readable at a steep pitch. Limit only the projected
-   // relief in Y so the bridge cannot fold back into the upper lip.
-   const relief=(1-exterior)*(1-ease((r-14)/158))*bump(y,753,870,921,1022);
-   let yy=760+(dy*U+(zi-121*bow*relief)*T*.84)*scale;
+   // Resolve pitch over a connected cheek, nose and jaw surface. The
+   // tall, narrow relief used for yaw would push the nose into the lip.
+   // This broader plane keeps the original chin outline under the mouth.
+   let pitchZ=zi;
+   if(p.liveFace&&T){
+    const mask=ease((y-485)/251)*(1-ease((r-241)/112));
+    const ridge=52*(1-ease((r-8)/180))*bump(y,708,876,910,1082);
+    const mound=18*(1-ease(r/208))*bump(y,846,986,1041,1188);
+    const oval=271-69*Math.min(1,r*r/(324*324));
+    const depth=(oval+ridge+mound)*C-X*S;
+    pitchZ+=mask*(depth-pitchZ)
+   }
+   let yy=760+(dy*U+pitchZ*T*.84)*scale;
    yy+=jaw*ease((y-940)/215)*(1-ease((r-100)/155));
    // Skull carries the roots. Mid lengths and tips react to different
    // frequencies. The crescent and its pins move with the hair at the temple.
