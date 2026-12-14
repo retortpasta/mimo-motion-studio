@@ -75,19 +75,44 @@ const AoiProject=(()=>{
     pitchZ+=mask*(depth-pitchZ)
    }
    let yy=760+(dy*U+pitchZ*T*.84)*scale;
+   // Slide the painted parting over a round crown. The rim has little
+   // parallax, so the silhouette retains its arc when viewed at a shallow angle.
+   // Keep the brow on the eye plane and blend the sides into the bob.
+   const dome=p.liveFace?1-ease((y-446-105*ease((r-204)/206))/239):0;
+   if(dome&&(S||T)){
+    // Radius of the main lock, fitted to the opaque silhouette. The
+    // short flyaway above it turns with its root at the top of the head.
+    const h=y<185?45+Math.max(0,y-85)**2/200:y-90;
+    const radius=Math.sqrt(h*(820-.72*h));
+    const rim=18+41*bound((519-y)/402);
+    const peak=128+149*ease((y-104)/365);
+    const u=r/radius; // radial fraction, 1 at the contour
+    const relief=rim+(peak-rim)*(1-ease((u-.24)/.73));
+    // The crescent is a solid clasp, mounted on the curved temple.
+    const clasp=bump(d,126,252,373,492)*bump(y,337,425,561,667)*(1-ease((u-.81)/.16));
+    const zClasp=115-.31*(d-306);
+    const capX=X+S*(relief+clasp*(zClasp-relief));
+    xx+=dome*(capX-xx);
+    // Pitch changes the visible top of the hair, but the edge remains
+    // tangent to the skull, even when a turn and a nod overlap.
+    const edge=dome*ease((u-.44)/.50);
+    const rimY=28*ease((y-92)/529);
+    yy+=edge*(760+dy*U+rimY*T*.84-yy)
+   }
    yy+=jaw*ease((y-940)/215)*(1-ease((r-100)/155));
    // Skull carries the roots. Mid lengths and tips react to different
    // frequencies. The crescent and its pins move with the hair at the temple.
    const petal=ease((r-232)/176),tuft=1-ease((y-32)/110);
    const rear=ease((r-369)/174)+.26*ease((y-1003)/183)*(1-ease((r-230)/156));
    const end=ease((y-757)/432)*ease((r-137)/149);
-   const fringe=bump(y,133,470,571,756)*(1-ease((r-144)/240));
-   const sway=(p.mid+(p.rear-p.mid)*rear)*petal*ease((y-232)/490);
+   const fringe=bump(y,133,470,571,756)*(1-ease((r-144)/(p.liveFace?187:240)));
+   const sway=(p.mid+(p.rear-p.mid)*rear)*petal*ease((y-232)/490)*(1-.86*dome);
    const tips=p.end+(p.back-p.end)*rear;
-   const wind=(sway*(1-end)+tips*end+.78*p.bangs*fringe+tuft*2.2*p.bangs);
-   const loose=bound(wind+side*p.fan*(end+.22*petal),-16,16);
+   const wind=(sway*(1-end)+tips*end+.78*p.bangs*fringe+tuft*(p.liveFace?1.12:2.2)*p.bangs);
+   const free=petal*(1-.91*dome);
+   const loose=bound(wind+side*p.fan*(end+.22*free),-16,16);
    xx+=3.55*loose;
-   yy+=3.5*(p.fall*(.19*petal+.66*end+.12*tuft)+loose*.17*side*petal);
+   yy+=3.5*(p.fall*(.19*free+.66*end+.12*tuft)+loose*.17*side*free);
    yy+=(blink*6-open*5-(surprised?15:0))*bump(y,540,618,665,707)*bump(r,49,102,217,305);
    return {x:627+xx,y:yy}
   }

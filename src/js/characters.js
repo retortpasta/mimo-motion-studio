@@ -89,7 +89,7 @@ function drawFit(){
   g.globalAlpha=amount;figure(g,latest?2:0,304,yTop,1006);g.globalAlpha=1
  }
  if(m<2){
-  const labels=m===0?['正面','側面','背面']:['v6.15','三面図','v6.21'];
+  const labels=m===0?['正面','側面','背面']:['v6.15','三面図','v6.22'];
   (m===0?[266,662,1063]:[270,638,1006]).forEach((x,i)=>point(labels[i],x,55,36,m===1&&i===2?'#2554ce':'#283451'))
  }
  if(fitGuides.checked)for(let [y,txt] of registration){

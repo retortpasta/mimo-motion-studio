@@ -135,7 +135,6 @@ const AoiPlanes=(()=>{
   }
   const original=AoiProject.mesh(pose,open*depth,blink,surprise);
   const mouth=original(627,1020);
-  const sine=Math.sin(yaw*Math.PI/12);
   function face(x,y){
    const q=original(x,y);
    const d=x-627,r=abs(d),side=Math.sign(d);
@@ -167,7 +166,6 @@ const AoiPlanes=(()=>{
     q.y-=lift*bump(y,528,611,654,699)*bump(r,54,114,209,290);
     q.y-=(p.joy||0)*4.8*bump(y,905,973,1040,1110)*bump(r,23,65,86,178)
    }
-   q.x+=sine*31*(1-ease((r-73)/256))*bump(y,123,393,477,627);
    return q
   }
   function back(u,v){

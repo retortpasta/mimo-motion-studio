@@ -64,8 +64,9 @@ def main():
           if(detail.gl.getError()) throw Error('WebGL error');
           return {frames:count,loopDeltaDegrees:delta,shoeEdges:baseline};
         }""")
-        head = Path(__file__).with_name("head.js").read_text(encoding="utf-8")
-        result["head"] = page.evaluate(head)
+        for name in ("head", "crown"):
+            test = Path(__file__).with_name(name + ".js").read_text(encoding="utf-8")
+            result[name] = page.evaluate(test)
         if errors:
             raise RuntimeError(errors)
         print(result)
