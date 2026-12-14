@@ -1,0 +1,135 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mimo 6.19 — Motion Studio  6.19</title>
+<style>{{text:src/studio.css}}</style>
+</head><body><header><i>〰</i><strong>Mimo</strong><small>Motion Studio  6.19</small><button class="push" id="sheetButton" onclick="openFit()">三面図</button><button onclick="help.showModal()">＋ 読込</button><button onclick="save(false)">保存</button><button class="primary" onclick="exp.showModal()">書き出し ↗</button></header>
+<main><section><article id="stage"><canvas id="cv"></canvas><div id="aimPoint" hidden></div>
+<button id="exitTest" hidden onclick="tryFollow()">テスト終了</button><div id="badge"></div><button id="quickSway" onclick="playReview(true)" hidden>揺れを試す</button><div id="demoBar"><button id="autoBtn" onclick="showcase()">自動演技</button><button id="quickReview" type="button" onclick="playReview()">全身チェック</button><button id="breakBtn" onclick="toggleSplit()">分解表示</button></div><div id="zoom"><button onclick="scaleBy(-.1)">−</button><button id="pct" onclick="fit()">100%</button><button onclick="scaleBy(.1)">＋</button></div></article>
+<div id="reviewPanel" hidden>
+ <div class="reviewRow">
+  <select id="reviewLabel" aria-label="ポーズに移動" title="ポーズに移動" onchange="seekReview(+this.value)"></select>
+  <button id="slowMode" type="button" title="再生速度を切り替え" aria-label="再生速度を切り替え" onclick="toggleSpeed()">1×</button>
+  <output id="reviewNumber" for="reviewSeek">0 / 479 F</output>
+  <button id="reviewBack" onclick="seekReview(reviewFrame-5)" aria-label="5フレーム戻る">−5 F</button>
+  <button id="reviewNext" onclick="seekReview(reviewFrame+5)" aria-label="5フレーム進む">＋5 F</button>
+ </div>
+ <input id="reviewSeek" type="range" min="0" max="479" value="0" aria-label="全身チェックのフレーム位置" oninput="seekReview(+this.value)">
+</div>
+<footer><button id="play" aria-label="一時停止" onclick="pause()">Ⅱ</button><button id="follow" onclick="toggle('track')">視線追従</button><button id="mic" onclick="listen()">マイク OFF</button><button id="cam" onclick="camera()">カメラ OFF</button><button id="zero" hidden="" onclick="calibrateCamera()">正面に補正</button><select class="push" id="bg" aria-label="背景"><option>グラデーション</option><option>透過</option><option>グリーン</option><option>暗色</option></select></footer></section>
+<aside><nav><button id="mo" onclick="tab(false)">モーション</button><button id="la" onclick="tab(true)">レイヤー</button><button id="adj" onclick="tune()">顔調整</button></nav><div id="adjust" hidden=""><h3>一枚絵の自動設定</h3><div id="rigpanel"></div><p id="noRig">正面向きの画像を1枚読み込むと使えます。</p></div><div id="motion"><div id="castRow"><div class="row" id="characters"><button id="aoiPick" onclick="pickCast('aoi')"><span></span>アオイ</button><button id="mintPick" onclick="pickCast('mint')"><span></span>ミント</button></div>
+<div class="row" id="framing"><button id="bustPick" onclick="setView(true)">上半身</button><button id="fullPick" onclick="setView(false)">全身</button></div></div>
+<button type="button" id="helloBtn" onclick="openHello()" hidden>
+ <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle fill="#ffffff" cx="16" cy="16" r="15"/><path fill="#264fbd" d="M13 9.5 23 16l-10 6.5z"/></svg>
+ <span>アオイの挨拶<small>音声つきモーション</small></span>
+ <span class="hTime">7.6 秒</span>
+</button>
+<button type="button" id="headLabBtn" onclick="openHeadLab()" hidden>顔の比較　±15°</button><div id="followCard"><div class="row"><h3>追従速度</h3><button class="push" id="testFollow" onclick="tryFollow()">指で試す</button></div>
+<div id="responseButtons" role="group" aria-label="追従速度"><button onclick="setResponse(0)">なめらか</button><button onclick="setResponse(1)">クイック</button><button onclick="setResponse(2)">最速</button></div></div>
+<h3>表情 <small>　1 – 4</small></h3><div class="grid" id="faces"></div><details id="cameraSettings"><summary>カメラ設定</summary><label><input type="checkbox" id="mode5" checked onchange="trackingModeChanged()"> 肩と両腕を追跡</label><p>正面を向き、両肩・肘・手首が映る位置でカメラを開始してください。</p><div id="tracker5" hidden><span id="trackStatus" role="status">両肩を探索中</span><canvas id="trackingCanvas" width="260" height="170"></canvas></div></details><div id="dynamics"><div class="swayControls"><button id="runSway" onclick="playReview(true)">揺れを試す</button><div id="swayTuning"></div></div><h3>モデル</h3><div id="modelControls"><button id="printChoice" onclick="sheetChoice('sheet')">三面図の全身</button><button id="oldChoice" onclick="sheetChoice('rig')">従来の上半身</button><button id="alignBtn" onclick="alignSheet()">基準姿勢</button></div><button class="primary" id="runFull" onclick="playReview()">全身の動きを通して見る</button><h3>テンション</h3><div id="moods"><button onclick="preset(0)">静か</button><button onclick="preset(1)">自然</button><button onclick="preset(2)">元気</button></div><h3>アクション</h3><div id="moves"></div><div id="armTools"><h3>腕の動作確認</h3><div><button onclick="testArm('reach')">横へ伸ばす</button><button onclick="testArm('fold')">肘をたたむ</button><button onclick="sheetChoice('sheet');testArm('raise')">両腕を上げ下げ</button><button id="bones6" onclick="skeletonView=!skeletonView;ui()">関節表示</button></div></div><div id="torso"></div></div><div id="classic"><h3>アクション</h3><div class="row"><button onclick="act(1)">うなずく</button><button onclick="act(2)">イヤイヤ</button><button onclick="act(3)">ジャンプ</button></div></div><hr><div class="row"><b>動きの調整</b><button class="push" onclick="reset()">初期値</button></div><div id="sliders"></div><p id="hint"></p></div>
+<div id="layers" hidden=""><h3>重なり順 <small>　上が手前</small></h3><div id="parts"></div><div id="edit"></div></div>
+</aside></main>
+<dialog id="helloDialog" aria-labelledby="ahTitle">
+ <div class="ahTop"><h2 id="ahTitle">アオイの挨拶</h2><span>25 fps</span><button id="ahClose" type="button" aria-label="閉じる">✕</button></div>
+ <div class="ahContent">
+  <div class="ahCanvasWrap">
+   <canvas width="720" height="900" id="ahCanvas" aria-label="アオイが振り向き、手を振りながら自己紹介して一礼する"></canvas>
+   <div id="ahLine" hidden></div>
+  </div>
+  <div class="ahControl">
+   <div class="ahViews" role="group" aria-label="構図"><button data-shot="portrait" aria-pressed="true">上半身</button><button data-shot="face" aria-pressed="false">顔</button><button data-shot="full" aria-pressed="false">全身</button></div>
+   <div class="ahWhere"><b id="ahStage">振り向き</b><span id="ahTime">0.00 s</span><span id="ahIndex">000 F</span></div>
+   <input id="ahSeek" type="range" min="0" max="189" step="1" value="0" aria-label="挨拶の再生位置">
+   <div class="ahKeys">
+    <button id="ahBack" aria-label="5フレーム戻る">−5 F</button>
+    <button id="ahPlay">再生</button>
+    <button id="ahNext" aria-label="5フレーム進む">＋5 F</button>
+    <button id="ahSpeed" aria-label="再生速度">1×</button>
+   </div>
+   <div class="ahGo" role="group" aria-label="場面に移動"><button data-at="0">振り向き</button><button data-at="40">手振り</button><button data-at="75">自己紹介</button><button data-at="137">お辞儀</button></div>
+   <div class="ahSwitches">
+    <button id="ahVoice" aria-pressed="true">音声</button><button id="ahText" aria-pressed="true">字幕</button><button id="ahRig" aria-pressed="false">腕の骨格</button><button id="ahLoop" aria-pressed="false">リピート</button>
+   </div>
+   <button id="ahPng" type="button">このポーズを透過 PNG で保存</button>
+   <p id="ahMessage" hidden role="status"></p>
+   <details id="ahNotes"><summary>音声クレジット</summary><p>HTS Voice “Mei” by MMDAgent Project Team. © 2009–2013 Nagoya Institute of Technology, Department of Computer Science. <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>　合成後に抑揚・間隔・音量を調整しています。</p></details>
+  </div>
+ </div>
+ <audio id="ahAudio" preload="auto" src="data:audio/mpeg;base64,{{base64:assets/audio/hello.mp3}}"></audio>
+</dialog>
+
+<dialog id="headLabDialog" aria-labelledby="hlTitle" data-view="pair">
+  <div class="hlTop">
+    <h2 id="hlTitle"><span>アオイの</span>顔を比較</h2>
+    <span class="hlTouchHint" aria-hidden="true">ドラッグで回転</span>
+    <button type="button" id="hlReset" title="正面、開眼、閉じ口に戻す">リセット</button>
+    <button type="button" id="hlClose" aria-label="閉じる" title="閉じる">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="hlTools">
+    <div class="hlModes" role="group" aria-label="表示を切り替え">
+      <button type="button" data-hl-mode="pair" aria-pressed="true" aria-controls="hlFrame">
+        <svg width="17" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+          <rect x="1.5" y="2.5" width="6" height="11" rx="1.5"/><rect x="10.5" y="2.5" width="6" height="11" rx="1.5"/>
+        </svg>比較
+      </button>
+      <button type="button" data-hl-mode="before" aria-pressed="false" aria-controls="hlFrame">修正前<span>v6.17</span></button>
+      <button type="button" data-hl-mode="after" aria-pressed="false" aria-controls="hlFrame">修正後<span>v6.18</span></button>
+    </div>
+    <span id="hlHint">顔をドラッグして向きを変更</span>
+  </div>
+  <div class="hlBody">
+    <div id="hlFrame">
+      <div class="hlViewport">
+        <canvas id="hlCanvas" width="1500" height="850" role="img" aria-describedby="hlHint" aria-label="同じ角度と表情で比較。左が修正前、右が修正後。"></canvas>
+      </div>
+      <div class="hlVersions" aria-hidden="true"><span>修正前</span><span>修正後</span></div>
+    </div>
+    <div class="hlControls">
+      <div class="hlPlayer">
+        <button id="hlPlay" type="button">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path class="hlStart" d="M3 1.5L14 8 3 14.5Z"/>
+            <path class="hlPause" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/>
+          </svg>
+          <span>デモ再生</span>
+        </button>
+        <input id="hlSeek" type="range" min="0" max="12" step="0.01" value="0" aria-label="比較デモの再生位置">
+        <span id="hlTime" aria-hidden="true">0.0 / 12秒</span>
+      </div>
+      <div class="hlSliders">
+        <label>左右<span id="hlYawVal"></span><input type="range" id="hlYaw" min="-15" max="15" step="0.5" value="15" aria-label="顔の左右の向き"></label>
+        <label>上下<span id="hlPitchVal"></span><input type="range" id="hlPitch" min="-10" max="10" step="0.5" value="0" aria-label="顔の上下の向き"></label>
+        <label>まばたき<span id="hlBlinkVal"></span><input type="range" id="hlBlink" min="0" max="100" step="1" value="0" aria-label="まぶたの閉じ具合"></label>
+      </div>
+      <div class="hlLips" role="group" aria-label="口の形">
+        <span>口の形</span>
+        <button type="button" data-vowel="">閉</button>
+        <button type="button" data-vowel="A">あ</button>
+        <button type="button" data-vowel="I">い</button>
+        <button type="button" data-vowel="U">う</button>
+        <button type="button" data-vowel="E">え</button>
+        <button type="button" data-vowel="O">お</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="sheetDialog" style="width:min(1000px,96vw);max-height:94vh"><b>ミントの三面図</b><img alt="同じ縮尺の正面・左側面・背面。頭頂、肩、裾、足底の高さを水平線で対応づけた設定画" style="display:block;width:100%;max-height:72vh;object-fit:contain;margin:10px 0" src="data:image/png;base64,{{base64:assets/minto/turnaround.png}}"><p>正面の目安　頭幅は肩幅の約0.76倍。あごから上着の裾までは頭の高さの約2.3倍。</p><button onclick="sheetDialog.close()">閉じる</button></dialog><dialog id="help"><b>モデルを読み込む</b><p>自作・利用許可のある素材を選択。現在の編集は置き換わります。必要なら先に「保存」してください。</p><button class="primary" onclick="files.click()">画像・ZIP・JSON とパーツを選ぶ</button><button onclick="folder.click()">フォルダを選ぶ</button><p>PNG / WebP / JPEG、LobeHub の manifest.json、LangCore の rig.json、Nano Banana 3 Rig の rig_manifest.json、KomaRig の rig.model.json に対応（簡易変換）。複数画像だけの場合は同じサイズで用意し、ファイル名の昇順で奥から配置します。</p><button onclick="location.reload()">起動時の状態に戻す</button><button onclick="help.close()">キャンセル</button></dialog>
+<input hidden="" multiple="" type="file" id="files"><input hidden="" type="file" webkitdirectory="" id="folder">
+<dialog id="exp"><b>書き出し</b><button onclick="shot()">透過 PNG で撮影</button><button onclick="save(true)">OBS 用の透過 HTML</button><p>OBS のブラウザソースでローカルファイルを選択。マイクは引き継ぎません。「保存」では素材と設定を含む編集可能な HTML を作成します。</p><button onclick="exp.close()">閉じる</button></dialog><div role="status" id="msg"></div>
+<script>{{text:vendor/face-api/face-api.js}}</script><script type="application/json" id="det">{{json:vendor/face-api/tiny-face-detector.json}}</script><script type="application/json" id="marks">{{json:vendor/face-api/face-landmark-68-tiny.json}}</script><script type="application/json" id="wasmFiles">{{json:vendor/tfjs/wasm.json}}</script><script type="application/json" id="bodyGraph">{{text:vendor/movenet/movenet-lightning.json}}</script><script type="application/octet-stream" id="bodyWeights">{{base64:vendor/movenet/movenet-lightning.bin}}</script><dialog id="aoiSheet" aria-labelledby="aoiTitle">
+ <div class="row"><b id="aoiTitle">アオイの三面図</b><button class="push" onclick="aoiSheet.close()">閉じる</button></div>
+ <div class="sheetTabs" id="sheetTabs" role="group" aria-label="表示">
+ <button onclick="sheetTab(0)">三面図</button><button onclick="sheetTab(1)">正面比較</button><button onclick="sheetTab(2)">重ね合わせ</button>
+ </div>
+ <div id="fitPanel"><canvas id="fitView" aria-label="三面図とモデルの比較"></canvas></div>
+ <div id="fitMixer" hidden><div class="row"><span>三面図</span><input aria-label="モデルの表示濃度" id="mixRatio" type="range" value="50" min="0" max="100" oninput="drawFit()"><span>モデル</span></div>
+ <div class="sheetTabs" id="mixChoice"><button onclick="mixPick(false)">v6.15</button><button onclick="mixPick(true)">v6.19</button></div></div>
+ <div class="row fitHelp"><label><input type="checkbox" id="fitGuides" onchange="drawFit()" checked>補助線</label>
+ <button class="push" onclick="fitView.toBlob(b=>download(b,'Aoi-reference.png'))">PNG 保存</button></div>
+ <p id="fitNote"></p>
+</dialog>
+<dialog id="artDialog"><div class="row"><b>アオイ　/　モデル素材</b><button class="push" onclick="artDialog.close()">閉じる</button></div><canvas id="artPreview" width="1500" height="1040"></canvas><p>左から頭部、上着、袖、パンツと靴。両腕は左右対称に配置し、手はミントと共通です。</p></dialog><script type="application/octet-stream" id="turnArt">data:image/png;base64,{{base64:assets/aoi/turnaround.png}}</script><script type="application/octet-stream" id="oldAoi">data:image/png;base64,{{base64:assets/aoi/prior-fit.png}}</script><script id="blueHead" type="application/octet-stream">data:image/png;base64,{{base64:assets/aoi/head.png}}</script>
+<script id="blueKit" type="application/octet-stream">data:image/png;base64,{{base64:assets/aoi/jacket.png}}</script>
+<script id="mintPants" type="application/octet-stream">data:image/png;base64,{{base64:assets/aoi/trousers.png}}</script>
+<script id="data" type="application/json">{{json:src/defaults.json}}</script>
+<script>{{scripts:src/scripts.txt}}</script></body></html>

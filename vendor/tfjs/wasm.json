@@ -1,0 +1,5 @@
+{
+  "tfjs-backend-wasm-simd.wasm": "{{base64:vendor/tfjs/tfjs-backend-wasm-simd.wasm}}",
+  "tfjs-backend-wasm.wasm": "{{base64:vendor/tfjs/tfjs-backend-wasm.wasm}}",
+  "tfjs-backend-wasm-threaded-simd.wasm": "{{base64:vendor/tfjs/tfjs-backend-wasm-threaded-simd.wasm}}"
+}
