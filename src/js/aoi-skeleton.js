@@ -178,12 +178,13 @@ function drawArmhole(state){
  const rib=sheetPoint(shoulderX-side*(blue()?39:43),S.y+64);
  const hollow=sheetPoint(shoulderX+side*raised*(16-15*tuck),S.y+28-19*raised);
  const cloth=c.createLinearGradient(top.x,top.y,rib.x,rib.y);
- cloth.addColorStop(0,blue()?'#111844':'#b1a6bb');cloth.addColorStop(.45,blue()?'#1a2a6f':'#ddd6e3');cloth.addColorStop(1,blue()?'#283fa3':'#eee9f0');
+ const seam=blue()?outfitSeam:mintSeam;
+ cloth.addColorStop(0,seam[0]);cloth.addColorStop(.45,seam[1]);cloth.addColorStop(1,seam[2]);
  c.save();c.beginPath();c.moveTo(neck.x,neck.y);
  c.quadraticCurveTo(ox,oy-8,top.x,top.y);c.lineTo(under.x,under.y);
  c.quadraticCurveTo(hollow.x,hollow.y,rib.x,rib.y);c.lineTo(neck.x,neck.y);
  c.fillStyle=cloth;c.fill();c.beginPath();c.moveTo(under.x,under.y);
- c.quadraticCurveTo(hollow.x,hollow.y,rib.x,rib.y);c.strokeStyle=blue()?'#101638':'#a499ae';c.lineWidth=1.3;c.stroke();c.restore()
+ c.quadraticCurveTo(hollow.x,hollow.y,rib.x,rib.y);c.strokeStyle=seam[3];c.lineWidth=1.3;c.stroke();c.restore()
 }
 function drawPrintArm(side,fore=false){
  const state=armStates[side<0?0:1];

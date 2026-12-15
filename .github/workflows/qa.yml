@@ -1,0 +1,33 @@
+name: Studio QA
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  studio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and check the offline page
+        run: |
+          python3 build.py
+          python3 build.py --check
+          node tests/motion.cjs
+      - name: Install browser test driver
+        run: python3 -m pip install playwright==1.57.0
+      - name: Exercise the generated page in Chrome
+        run: python3 tests/browser_motion.py --chromium "$(command -v google-chrome)"
+
+      - name: Check wardrobe and capture exports
+        run: |
+          chrome="$(command -v google-chrome)"
+          python3 tests/browser_palette.py --chromium "$chrome"
+          python3 tests/browser_obs.py --chromium "$chrome"

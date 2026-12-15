@@ -116,7 +116,7 @@ for(let [i,label] of ['うなずく','イヤイヤ','ジャンプ','手を振る
 function act(a){
  stopReview();leavePose();armExercise='';if(a===3||a===4)s.bust=false;start=t;action=a;ui()
 }
-onkeydown=e=>{if(document.querySelector('dialog[open]')||/INPUT|SELECT/.test(e.target.tagName))return;if(s.mint&&!e.ctrlKey&&!e.metaKey&&!e.repeat&&codes.includes(e.key.toLowerCase()))act(1+codes.indexOf(e.key.toLowerCase()));if(['1','2','3','4'].includes(e.key)){s.face=+e.key-1;refreshSetting('face');ui()}if(e.code==='Space'&&e.target.tagName!='BUTTON'){e.preventDefault();pause()}}
+onkeydown=e=>{if(document.querySelector('dialog[open]')||/^(INPUT|SELECT|SUMMARY|TEXTAREA)$/.test(e.target.tagName)||e.target.isContentEditable)return;if(s.mint&&!e.ctrlKey&&!e.metaKey&&!e.repeat&&codes.includes(e.key.toLowerCase()))act(1+codes.indexOf(e.key.toLowerCase()));if(['1','2','3','4'].includes(e.key)){s.face=+e.key-1;refreshSetting('face');ui()}if(e.code==='Space'&&e.target.tagName!='BUTTON'){e.preventDefault();pause()}}
 // A canvas drag drives the rig through the moving base, without modifying the recorded reviews.
 let pullX=0,pullY=0,pointerIn=false;
 cv.onpointerdown=e=>{if(!e.isPrimary)return;cv.setPointerCapture(e.pointerId);if(touchTest){pointHere(e);return}drag=[e.clientX,e.clientY,s.x,s.y]}
@@ -155,8 +155,8 @@ async function listen(){
   ana.smoothingTimeConstant=.37;buf=new Uint8Array(512);
   ac.createMediaStreamSource(stream).connect(ana);
   mic.textContent='マイク ON';mic.className='on';mic.disabled=false
- }catch{
+ }catch(e){
   if(id!==micEpoch)return;
-  stopMic();say('マイクのアクセス許可を確認してください')
+  stopMic();say(inputError('マイク',e))
  }
 }

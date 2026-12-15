@@ -23,6 +23,23 @@ async () => {
     check(tracks.every(t=>t.readyState==='ended'),'stale input');
    }
   }
+  for(const [error,tip] of [['NotAllowedError','許可'],['NotReadableError','アプリ'],['NotFoundError','接続']]){
+   media.getUserMedia=async()=>{throw new DOMException('raw device message',error)};
+   for(const start of [camera,listen]){
+    await start();
+    check(!feed&&!stream&&!mic.disabled&&!cam.disabled,'failed request cleanup');
+    check(msg.textContent.includes(tip)&&!msg.textContent.includes('raw device message'),'actionable device hint')
+   }
+  }
+  check(!previewToggle.checked&&trackingCanvas.parentElement.hidden,'preview off by default');
+  previewToggle.checked=true;
+  const g=trackingCanvas.getContext('2d');
+  g.fillRect(0,0,1,1);
+  previewToggle.click();
+  check(!g.getImageData(0,0,1,1).data[3],'preview cleared on opt out');
+  previewToggle.checked=true;
+  stopCam();
+  check(!previewToggle.checked&&trackingCanvas.parentElement.hidden,'preview permission not retained');
   return tracks.length
  }finally{
   media.getUserMedia=real;prepareFace=init;sampleLiveVideo=sample;

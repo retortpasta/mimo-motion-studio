@@ -21,6 +21,8 @@ const openHello=(()=>{
   el('Stage').textContent=go[active].textContent;
   go.forEach((b,k)=>b.setAttribute('aria-current',String(active===k)));
   seek.setAttribute('aria-valuetext',el('Stage').textContent+' '+i+'フレーム');
+  // Move focus before disabling either endpoint; otherwise arrow keys stop reaching the dialog.
+  if(d.open&&((!i&&document.activeElement===el('Back'))||(i===end&&document.activeElement===el('Next'))))el('Play').focus();
   el('Back').disabled=!i;el('Next').disabled=i===end
  }
  // Keep the audio clock at subframe precision. A delayed paint should

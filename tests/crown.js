@@ -50,6 +50,17 @@
     if(!(Math.abs(width(warp)/width(base)-1)<.11))
       throw Error('Crescent stretched at '+degrees+'°');
   }
+  // A straight-ahead yaw sweep misses dents that appear only while nodding.
+  // Probe quarter-degree turns at every whole degree of pitch, including both
+  // endpoints. Keep the limit in artwork coordinates, independent of screen DPI.
+  let combinedMax=0,combinedCount=0;
+  for(let step=-60;step<=60;step++)for(let pitch=-10;pitch<=10;pitch++){
+    const delta=deviation(face({...still,yaw:step/60,nod:pitch/10}));
+    if(!(delta<1.5))
+      throw Error('Crown distortion at yaw '+step/4+'°, pitch '+pitch+'°: '+delta);
+    combinedMax=Math.max(combinedMax,delta);
+    combinedCount++;
+  }
   for(let i=0;i<300;i++) {
     const q=headSequence(i/25);
     const f=AoiPlanes.project({...q,yaw:q.yaw/15,nod:q.pitch/10},q.open,q.blink,false).face;
@@ -65,5 +76,5 @@
   }
   if(!(labMax<3 && helloMax<3))
     throw Error('Crown distortion in motion: '+[labMax,helloMax]);
-  return {staticMax,labMax,helloMax,pinMax};
+  return {staticMax,combinedMax,combinedCount,labMax,helloMax,pinMax};
 }

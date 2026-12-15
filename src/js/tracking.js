@@ -123,13 +123,23 @@ function drawTracking(points){
  }
  for(const p of points.slice(5,11))if(p.score>.28){g.fillStyle='white';g.beginPath();g.arc(...toCanvas(p),3.5,0,7);g.fill()}
 }
-function clearBody(){releaseWorker();workerFailed=false;bodyTarget=bodyNeutral=lastPointFrame=null;lastBodyAt=0;bodyError='';trackingCanvas.getContext('2d').clearRect(0,0,trackingCanvas.width,trackingCanvas.height)}
+const previewToggle=document.getElementById('showCameraPreview')
+function wipeCameraPreview(){
+ trackingCanvas.parentElement.hidden=true
+ trackingCanvas.getContext('2d').clearRect(0,0,trackingCanvas.width,trackingCanvas.height)
+}
+function clearBody(){releaseWorker();workerFailed=false;bodyTarget=bodyNeutral=lastPointFrame=null;lastBodyAt=0;bodyError='';
+ previewToggle.checked=false;wipeCameraPreview()
+ bodyInputCanvas.getContext('2d').clearRect(0,0,192,192)}
 function calibrateCamera(){calibration++;pose=null;rest=bodyNeutral=null;bodyTarget=null;say('次に検出した姿勢を基準にします')}
-function trackingModeChanged(){calibration++;s.trackBody=mode5.checked;trackStatus.textContent='両肩を探索中';bodyError='';bodyTarget=bodyNeutral=null;tracker5.hidden=!feed||!s.trackBody}
+function trackingModeChanged(){previewToggle.checked=false;wipeCameraPreview();calibration++;s.trackBody=mode5.checked;trackStatus.textContent='両肩を探索中';bodyError='';bodyTarget=bodyNeutral=null;tracker5.hidden=!feed||!s.trackBody}
 function showBody(points){
  lastPointFrame=points;bodyTarget=solveUpperBody(points,video.videoWidth/video.videoHeight);lastBodyAt=performance.now()
  trackStatus.textContent=bodyTarget?'肩を検出　手首 '+[bodyTarget.left,bodyTarget.right].filter(a=>a.seen).length+'/2':'両肩が映る位置に移動してください'
- if(cameraSettings.open)drawTracking(points)
+ if(cameraSettings.open&&previewToggle.checked){
+  trackingCanvas.parentElement.hidden=false
+  drawTracking(points)
+ }
 }
 
 let feed=null,video=document.createElement('video'),pose=null,ready=false,epoch=0,rest=null
@@ -212,18 +222,38 @@ function sampleLiveVideo(id){
  let faceBusy=false,bodyBusy=false,stopped=false,frameId,stamp=-1,lastFace=-Infinity,lastBody=-Infinity;
  const native=typeof video.requestVideoFrameCallback==='function';
  function cancel(){
-  stopped=true;
+  stopped=true;clearInterval(watchdog);
   if(native)video.cancelVideoFrameCallback?.(frameId);else cancelAnimationFrame(frameId)
  }
  stopSampling=cancel;
  function current(){return !stopped&&id===epoch&&!!feed}
- async function faceFrame(){
+ // No frame callback is guaranteed after a device stalls. Age both channels
+ // from the sampled frame, not from the end of a potentially slow inference.
+ const staleMs=650;
+ let lastFrame=performance.now(),lastPreview=-Infinity;
+ function updateStatus(now){
+  const label=now-lastFrame>staleMs?'映像待ち ・ 停止':pose||bodyTarget?'追跡中 ・ 停止':'人物を探索中 ・ 停止';
+  if(cam.textContent!==label)cam.textContent=label
+ }
+ const watchdog=setInterval(()=>{
+  if(!current())return;
+  const now=performance.now();
+  if(now-lastFace>staleMs)pose=null;
+  if(now-lastBody>staleMs&&bodyTarget){
+   bodyTarget=null;
+   if(!bodyError)trackStatus.textContent='両肩を探索中'
+  }
+  if(now-lastPreview>staleMs&&lastPointFrame){lastPointFrame=null;wipeCameraPreview()}
+  updateStatus(now)
+ },125);
+ async function faceFrame(sampled){
   faceBusy=true;
   const calibrationAtStart=calibration;
   try{
    const hit=await faceapi.detectSingleFace(video,new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:.45})).withFaceLandmarks(true);
    if(!current()||calibrationAtStart!==calibration)return;
    const now=performance.now();
+   if(now-sampled>staleMs)return;
    let next=hit?measure(hit.landmarks.positions):null;
    if(next){
     if(pose&&now-lastFace<180){
@@ -236,24 +266,25 @@ function sampleLiveVideo(id){
       next[k]=pose[k]+delta*(1-Math.exp(-seconds*bandwidth))
      }
     }
-    pose=next;lastFace=now
+    pose=next;lastFace=sampled
    }else if(now-lastFace>135)pose=null;
-   const label=pose||bodyTarget?'追跡中 ・ 停止':'人物を探索中 ・ 停止';
-   if(cam.textContent!==label)cam.textContent=label
-  }catch(e){if(current()){stopCam();say('顔検出を停止しました '+e.message)}}
+   updateStatus(now)
+  }catch(e){if(current()){stopCam();say('顔の検出が中断されました。カメラを再開してください')}}
   finally{faceBusy=false}
  }
- async function bodyFrame(){
+ async function bodyFrame(sampled){
   bodyBusy=true;
   const calibrationAtStart=calibration;
   try{
    const pts=await detectInWorker(video);
    if(!current()||s.trackBody===false||calibrationAtStart!==calibration)return;
    const now=performance.now();
-   if(pts?.[5]?.score>=.28&&pts?.[6]?.score>=.28){lastBody=now;showBody(pts)}
+   if(now-sampled>staleMs)return;
+   lastPreview=sampled;
+   if(pts?.[5]?.score>=.28&&pts?.[6]?.score>=.28){lastBody=sampled;showBody(pts)}
    else if(now-lastBody>140)showBody(pts)
   }catch(err){
-   if(current()){bodyError=err.message;trackStatus.textContent='肩・腕の検出を開始できません　'+err.message;bodyTarget=null}
+   if(current()&&calibrationAtStart===calibration){bodyError='肩・腕の検出を停止しました。顔のみ追跡します';trackStatus.textContent=bodyError;bodyTarget=null;wipeCameraPreview()}
   }finally{bodyBusy=false}
  }
  function onFrame(now,meta){
@@ -261,20 +292,30 @@ function sampleLiveVideo(id){
   frameId=native?video.requestVideoFrameCallback(onFrame):requestAnimationFrame(onFrame);
   const frame=meta?.presentedFrames??video.currentTime;
   if(stamp===frame||video.readyState<2||document.hidden)return;
-  stamp=frame;
-  if(!bodyBusy&&s.mint&&s.trackBody!==false&&!bodyError)bodyFrame();
-  if(!faceBusy)faceFrame()
+  stamp=frame;lastFrame=performance.now();
+  if(!bodyBusy&&s.mint&&s.trackBody!==false&&!bodyError)bodyFrame(lastFrame);
+  if(!faceBusy)faceFrame(lastFrame)
  }
  onFrame(performance.now())
 }
 
 let calibration=0;
 function stopCam(){epoch++;stopSampling?.();stopSampling=null;clearBody();tracker5.hidden=true;feed?.getTracks().forEach(t=>t.stop());feed=null;video.srcObject=null;pose=rest=null;cam.textContent='カメラ OFF';cam.className='';zero.hidden=true;cam.disabled=false}
+function inputError(device,error){
+ if(!navigator.mediaDevices?.getUserMedia)return 'HTTPS または localhost で開き、対応ブラウザを使ってください'
+ switch(error?.name){
+  case 'NotAllowedError':case 'SecurityError':return device+'の使用をブラウザと端末の設定で許可してください'
+  case 'NotFoundError':case 'OverconstrainedError':return device+'が見つかりません。接続を確認してください'
+  case 'NotReadableError':case 'AbortError':return device+'を使用中のアプリを閉じ、再試行してください'
+  default:return device+'を開始できません。ページを再読み込みしてください'
+ }
+}
 async function camera(){
  if(feed){stopCam();return}
  const id=++epoch;stopReview();leavePose();ui();
  cam.disabled=true;cam.textContent='準備中…';trackStatus.textContent='両肩を探索中'
  try{
+ if(!navigator.mediaDevices?.getUserMedia)throw new Error()
  await prepareFace()
  if(epoch!==id)return;
  const acquired=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:480},height:{ideal:360},facingMode:'user'},audio:false})
@@ -284,7 +325,7 @@ async function camera(){
  video.srcObject=feed;video.muted=true;video.playsInline=true;await video.play()
  if(epoch!==id)return;
  cam.disabled=false;cam.className='on';zero.hidden=false
- cameraSettings.open=s.mint;tracker5.hidden=s.trackBody===false||!s.mint
+ previewToggle.checked=false;wipeCameraPreview();cameraSettings.open=s.mint;tracker5.hidden=s.trackBody===false||!s.mint
  sampleLiveVideo(id)
- }catch(e){if(epoch!==id)return;stopCam();say('カメラを開始できません。権限を確認してください '+e.message)}}
+ }catch(e){if(epoch!==id)return;stopCam();say(inputError('カメラ',e))}}
 addEventListener('pagehide',()=>{stopCam();stopMic()})

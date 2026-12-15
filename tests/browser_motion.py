@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from keyboard import check_keyboard
 
 
 def main():
@@ -64,7 +65,7 @@ def main():
           if(detail.gl.getError()) throw Error('WebGL error');
           return {frames:count,loopDeltaDegrees:delta,shoeEdges:baseline};
         }""")
-        for name in ("head", "crown", "arms", "fallback", "interactions"):
+        for name in ("head", "crown", "arms", "fallback", "palette", "interactions"):
             test = Path(__file__).with_name(name + ".js").read_text(encoding="utf-8")
             result[name] = page.evaluate(test)
         for height in (620, 844):
@@ -82,6 +83,7 @@ def main():
             raise RuntimeError(result)
         if errors:
             raise RuntimeError(errors)
+        check_keyboard(browser, html)
         print(result)
         browser.close()
 

@@ -2,6 +2,7 @@ function screenScale(){
  return Math.min(devicePixelRatio,cv.clientWidth<610?3:2,Math.max(1,2200/Math.max(1,cv.clientHeight,cv.clientWidth)))
 }
 function updateCast(){
+ $('aoiPalette').hidden=!blue();
  castRow.hidden=!s.mint;headLabBtn.hidden=helloBtn.hidden=!blue();
  document.documentElement.classList.toggle('blue',!!blue());
  const near=reviewStart!==null?closeReview:touchTest||s.bust&&s.sheetModel!==false;
@@ -116,4 +117,45 @@ async function loadArtHD(){
  const pick=key=>images.get(s.list.find(i=>i.id===key)?.url);
  const [head,blue,pants]=await Promise.all(['blueHead','blueKit','mintPants'].map(k=>decode($(k).textContent)));
  artHD={head,blue,pants,arm:pick('upperSleeve'),open:pick('waveArm'),jacket:sheetRig.jacket};
+ originalKit=blue;setOutfit(s.outfit)
+}
+
+// Aoi's jacket, sleeves and trousers share a single atlas. Recolor just the
+// cobalt dye, not the silver piping, skin, eye textures or the backdrop.
+const outfitDyes=[[0,0,0],[-.17,.47,-.50],[.60,.08,-.23],[.98,-.02,-.75]];
+const mintSeam=['#b1a6bb','#ddd6e3','#eee9f0','#a499ae'];
+let originalKit,dyeBoard,outfitSeam;
+function dyeCobalt(p,[dr,dg,db]){
+ for(let i=0;i<p.length;i+=4){
+  if(!p[i+3])continue;
+  const blue=p[i+2]-Math.max(p[i],p[i+1]);
+  if(blue<=16)continue;
+  const amount=blue*Math.min(1,(blue-16)/42);
+  p[i]+=dr*amount;p[i+1]+=dg*amount;p[i+2]+=db*amount
+ }
+}
+function setOutfit(key){
+ if(!originalKit)return;
+ const n=Number.isInteger(key)&&outfitDyes[key]?key:0;
+ if(outfitSeam&&s.outfit===n&&artHD.blue===(n?dyeBoard:originalKit))return;
+ const dye=outfitDyes[n];
+ if(n){
+  // One reusable texture; always start with the source, never a prior dye.
+  if(!dyeBoard){
+   dyeBoard=document.createElement('canvas');
+   dyeBoard.width=originalKit.width;dyeBoard.height=originalKit.height;
+   dyeBoard.stamp=0
+  }
+  const g=dyeBoard.getContext('2d',{willReadFrequently:true});
+  const {width,height}=dyeBoard;
+  g.clearRect(0,0,width,height);g.drawImage(originalKit,0,0);
+  const raw=g.getImageData(0,0,width,height);
+  dyeCobalt(raw.data,dye);g.putImageData(raw,0,0);dyeBoard.stamp++
+ }
+ const seam=new Uint8ClampedArray([17,24,68,255,26,42,111,255,40,63,163,255,16,22,56,255]);
+ dyeCobalt(seam,dye);
+ outfitSeam=[0,4,8,12].map(i=>'rgb('+seam.slice(i,i+3).join(',')+')');
+ artHD.blue=n?dyeBoard:originalKit;
+ s.outfit=n;poseStill=null;reviewDirty=true;
+ Array.from($('aoiPalette').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)))
 }

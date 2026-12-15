@@ -88,7 +88,7 @@ nav button{padding:10px 2px}#adjust label{margin:10px 0}footer button{padding:9p
 #artPreview{position:static;display:block;width:100%;height:auto;cursor:default;max-height:61vh;object-fit:contain;background:linear-gradient(145deg,#f9fbff,#dcf0ff);border-radius:13px;margin:15px auto}
 #artDialog p{font-size:13px;color:#514f6a}
 .blue{--ink:#254bb8}
-.blue body{--v:#2d55cd;--line:#dce4f6;background:#f6f9ff}
+.blue:not(.obs) body{--v:#2d55cd;--line:#dce4f6;background:#f6f9ff}
 .blue #stage{background:radial-gradient(ellipse at 50% 36%,#ffffff 1%,#eaf6ff 54%,#cadbf9)}
 .blue .on{background:#e9efff;color:var(--ink);border-color:#a9bff3}
 .blue #responseButtons button.on,.blue #quickSway,.blue #quickReview{background:#2a4ec4;color:white}
@@ -281,4 +281,78 @@ nav button{padding:10px 2px}#adjust label{margin:10px 0}footer button{padding:9p
 }
 @media(max-width:318px){
  #zoom{bottom:48px}
+}
+
+#aoiPalette:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}
+#aoiPalette button{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;padding:5px 0;min-height:44px}
+#aoiPalette button:before{content:"";width:12px;height:12px;background:var(--dye);border-radius:50%}
+#aoiPalette button[aria-pressed=true]{border-color:var(--dye);box-shadow:inset 0 0 0 1px var(--dye)}
+#aoiPalette button[aria-pressed=true]:before{content:"✓";font:bold 10px/12px system-ui;color:white}
+
+/* Studio chrome follows the cast. Keep the artboards, OBS and exports independent. */
+html:not(.obs) body {
+  --accent:#6245aa; --active:#513291; --wash:#f0eaff;
+  --desk:#f4f2f8; --paper:#fff; --ink-ui:#282337; --meta:#595570;
+  --rule:#dfdbea; --edge:#918aa3; --rail:#f1eef7;
+  --ring:#613cb2; --action:#6245aa;
+  background:var(--desk);
+}
+html.blue:not(.obs) body {
+  --accent:#2856ba; --active:#153f9d; --wash:#eaf1ff;
+  --desk:#f0f4fb; --ink-ui:#172947; --meta:#485c79;
+  --rule:#d3dfef; --edge:#798da9; --rail:#eaf0f9;
+  --ring:#2351c0; --action:#2856ba;
+}
+@media (prefers-color-scheme:dark) {
+  html:not(.obs) body {
+    --desk:#13111b; --paper:#211f2d; --ink-ui:#f4f0fc; --meta:#c4bdd7;
+    --rule:#423d54; --edge:#857e98; --rail:#302b40;
+    --accent:#ceb7ff; --active:#ebdcff; --wash:#433260;
+    --ring:#dfcfff; --action:#7551bb;
+  }
+  html.blue:not(.obs) body {
+    --desk:#0e1523; --paper:#182336; --ink-ui:#f0f6ff; --meta:#b6c8e4;
+    --rule:#324563; --edge:#758baa; --rail:#23324b;
+    --accent:#a0c3ff; --active:#e1edff; --wash:#293f69;
+    --ring:#afd2ff; --action:#325fca;
+  }
+  :is(header,aside,footer,#reviewPanel) {color-scheme:dark}
+}
+html:not(.obs) :is(header,section,aside,footer,#reviewPanel) {
+  background:var(--paper); border-color:var(--rule)
+}
+:is(header,aside,footer,#reviewPanel) {color:var(--ink-ui);--v:var(--accent);--line:var(--rule)}
+:where(header,aside,footer,#reviewPanel) :is(small,p,.muted,.reviewRow) {color:var(--meta)}
+:where(header,aside,footer,#reviewPanel) :is(button,select) {
+  background:var(--paper); color:var(--ink-ui); border-color:var(--edge)
+}
+:is(header,aside,footer,#reviewPanel) :is(button,select):enabled:hover {border-color:var(--accent)}
+aside h3 {letter-spacing:.015em}
+header i,.blue header i {background:var(--action)}
+aside :is(nav,#cameraSettings,kbd,.swayControls) {background:var(--rail); color:var(--ink-ui); border-color:var(--rule)}
+aside #moves kbd {color:var(--active)}
+aside nav button:not(.on) {background:transparent}
+aside :is(#mode5,input[type=range]),#reviewPanel #reviewSeek {accent-color:var(--accent)}
+html:not(.obs) aside #testFollow,footer #play {color:var(--accent)}
+:is(header,aside) .primary,aside #runSway,html:not(.obs) aside #responseButtons button.on {
+  background:var(--action); color:white; border-color:var(--action)
+}
+/* Inset stroke also marks selection in monochrome, without growing the controls. */
+html:not(.obs) :is(aside,footer) button.on,aside #runSway.on,aside #runFull.on,html:not(.obs) aside #testFollow.on {
+  color:var(--active); background:var(--wash); border-color:var(--accent);
+  box-shadow:inset 0 -3px var(--accent)
+}
+html:not(.obs) aside #responseButtons button.on {box-shadow:inset 0 -3px #ffffffba}
+aside #helloBtn small {color:#fff}
+aside #helloBtn:not([hidden]) + #headLabBtn {background:var(--wash);color:var(--active);border-color:var(--edge)}
+#ahNotes,dialog p,dialog small {color:#555876}
+:is(header,main,dialog) :is(button,select,input,summary):focus-visible,
+#headLabDialog :is(input,button):focus-visible {
+  outline:3px solid var(--ring); outline-offset:1px
+}
+#stage :focus-visible,dialog :focus-visible,#headLabDialog :is(input,button):focus-visible {
+  outline-color:#2048ae; box-shadow:0 0 0 5px white
+}
+@media (forced-colors:active) {
+  html:not(.obs) :is(aside,footer) button.on {outline:2px solid Highlight;outline-offset:-3px}
 }
