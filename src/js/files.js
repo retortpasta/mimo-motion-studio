@@ -9,7 +9,12 @@ edit.append(range(p,'alpha','不透明度'),range(p,'dx','左右',-s.width,s.wid
 const fail=a=>{throw Error(a)},nameOf=a=>a.split('/').pop(),decode=async url=>{let im=new Image();im.src=url;await im.decode();return im}
 function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);exp.close()}
 function save(obs){let json=JSON.stringify({...s,...(touchTest?restoreTouch:null),obs}).replaceAll('<','\\u003c');download(new Blob([source.replace(/(<script id="data"[^>]*>)[^<]*/,(_,tag)=>tag+json)],{type:'text/html'}),obs?'Mimo-OBS.html':'Mimo-project.html')}
-function shot(){cv.toBlob(b=>download(b,'Mimo.png'))}
+function shot(){
+ if(s.mint&&s.sheetModel!==false&&paintedCast!==s.avatar){
+  exp.close();say('描画の完了後にもう一度撮影してください。');return
+ }
+ cv.toBlob(b=>download(b,'Mimo.png'))
+}
 async function unpack(file){
 let arr=await file.arrayBuffer(),dv=new DataView(arr),u=i=>dv.getUint32(i,true),h=i=>dv.getUint16(i,true),i=arr.byteLength-22,out=[],total=0
 while(i>=0&&u(i)!==0x06054b50)i--

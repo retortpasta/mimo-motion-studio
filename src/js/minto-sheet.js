@@ -55,11 +55,11 @@ async function prepareSheet(){
 
 }
 function sheetChoice(which){
- if(blue()&&which!=='sheet'){showArt();return}stopReview();s.bust=false;
+ if(specialCast()&&which!=='sheet'){showArt();return}stopReview();s.bust=false;
  s.sheetModel=which==='sheet';neutralSheet=false;split=0;if(paused)pause();tab(false);ui()
 }
 function alignSheet(){
- if(blue()){showArt();return}
+ if(specialCast()){showArt();return}
  stopReview();
  neutralSheet=!neutralSheet;
  if(neutralSheet){s.playDemo=false;start=-20;action=0;armExercise='';s.sheetModel=true;split=0;s.zoom=1;s.x=s.y=0;if(paused)pause()}

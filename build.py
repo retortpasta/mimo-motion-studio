@@ -3,12 +3,13 @@
 
 import argparse
 import base64
+import hashlib
 import json
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-TOKEN = re.compile(r"\{\{(text|base64|json|scripts):([A-Za-z0-9_./-]+)\}\}")
+TOKEN = re.compile(r"\{\{(text|base64|json|scripts|image):([A-Za-z0-9_./-]+)\}\}")
 
 
 def source(name):
@@ -22,6 +23,17 @@ def render(name, mode="text", stack=()):
     path = source(name)
     if path in stack:
         raise ValueError(f"Circular reference to {name}")
+    if mode == "image":
+        # Lossless WebP is optional. An edited PNG must never use a stale copy.
+        data = path.read_bytes()
+        digest = hashlib.sha256(data).hexdigest()[:16]
+        webp = path.with_suffix(f".{digest}.webp")
+        if webp.is_file():
+            data = webp.read_bytes()
+            mime = "image/webp"
+        else:
+            mime = "image/png"
+        return f"data:{mime};base64," + base64.b64encode(data).decode("ascii")
     if mode == "base64":
         return base64.b64encode(path.read_bytes()).decode("ascii")
     text = path.read_text(encoding="utf-8")

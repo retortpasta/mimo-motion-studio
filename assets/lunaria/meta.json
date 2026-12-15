@@ -1,0 +1,99 @@
+{
+  "id": "lunaria",
+  "name": "ルナリア",
+  "badge": "Lunaria",
+  "desc": "星詠みゴシックの夜空系VTuber。銀白からラベンダーのウェーブヘアと星座刺繍のゴシックワンピース。",
+  "theme": {
+    "dot": "linear-gradient(150deg,#4d2fa6,#b798ff)",
+    "stage": "radial-gradient(ellipse at 50% 36%,#ffffff 1%,#f4f0ff 54%,#dfd4f9)",
+    "light": {
+      "accent": "#5e3ec2",
+      "active": "#44259c",
+      "wash": "#efeaff",
+      "desk": "#f6f3fc",
+      "ink": "#231b3a",
+      "meta": "#5a5078",
+      "rule": "#dfd6f2",
+      "edge": "#9286b3",
+      "rail": "#f1ecfa",
+      "ring": "#5e3ec2",
+      "action": "#5e3ec2"
+    },
+    "dark": {
+      "desk": "#141022",
+      "paper": "#201a34",
+      "ink": "#f5f1ff",
+      "meta": "#c4b8e2",
+      "rule": "#413660",
+      "edge": "#8578ab",
+      "rail": "#2c2445",
+      "accent": "#cbb4ff",
+      "active": "#ece2ff",
+      "wash": "#3e2e66",
+      "ring": "#d9c7ff",
+      "action": "#7450cc"
+    }
+  },
+  "heightScale": 1.0,
+  "turnaroundFront": {
+    "x": 93,
+    "y": 50,
+    "w": 384,
+    "h": 948,
+    "guides": [
+      [168, "あご"],
+      [195, "肩"],
+      [359, "ウエスト"],
+      [536, "指先"],
+      [674, "膝"]
+    ]
+  },
+  "bodyBox": {
+    "x": -202,
+    "y": 238,
+    "w": 838,
+    "h": 1257
+  },
+  "joints": {
+    "shoulder": [122, 360],
+    "elbow": [58, 534],
+    "wrist": [-5, 704],
+    "armScale": 0.372
+  },
+  "head": {
+    "neckX": 217,
+    "neckY": 312,
+    "chinY": 275,
+    "scale": 0.402,
+    "neckWidth": 44,
+    "neckTopColor": "#d2a29e",
+    "neckMidColor": "#f2d3c8",
+    "neckBotColor": "#fce5db",
+    "outlineColor": "#6e4d5a"
+  },
+  "face": {
+    "leftEye": {
+      "cx": 402,
+      "cy": 614,
+      "rx": 60,
+      "ry": 44,
+      "irisR": 40
+    },
+    "rightEye": {
+      "cx": 622,
+      "cy": 614,
+      "rx": 60,
+      "ry": 44,
+      "irisR": 40
+    },
+    "mouth": {
+      "cx": 512,
+      "cy": 763,
+      "w": 66,
+      "h": 22
+    },
+    "lashColor": "#2d1e36",
+    "skinColor": "#fce5db",
+    "blushColor": "#eb8498"
+  }
+}

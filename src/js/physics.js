@@ -82,12 +82,44 @@ function followStep(dt,angle){
  const sleeve=move('sleeve',bound(-(.00049*across+.000085*grabX)*dial+.20*bank,-.083,.083),10.8*loose,.76);
  const settle=move('settle',sleeve,8.2*loose,.7);
  const slosh=move('glints',bound(-.25*spr.fixate.v-.021*vx,-9,9)*dial,19*loose,.74);
+ // Secondary living-animation springs: bust, skirt, ears, twin-tails, accessories & eye jiggle.
+ const liveAnim=reviewStart===null&&!touchTest&&!helloNow;
+ const airX=spr.air?.x||0,airV=spr.air?.v||0;
+ const bustY=move('bustY',bound(-(.028*up+.018*grabY-3.8*airX-.65*airV+10*B.impact-6.5*B.flight)*dial,-11,11),13.5*loose,.44);
+ const bustX=move('bustX',bound(-(.022*across+.012*grabX+2.4*spr.pan.v)*dial+bank*16,-8,8),12.2*loose,.46);
+ const bustScale=move('bustScale',bound(.034*airX-.0026*bustY,-.045,.055),11*loose,.52);
+ const skirtX=move('skirtX',bound(-(.066*across+.024*grabX)*dial+bank*36-hips*.22+3.4*breeze,-20,20),8.2*loose,.48);
+ const skirtFlare=move('skirtFlare',bound(.095*B.flight+.048*B.impact+.016*Math.abs(spr.pan.v)+.018*Math.abs(breeze)+.0005*Math.abs(across),0,.18),9.6*loose,.52);
+ const skirtWave=amp*(.72*sin(2.45*t+.3)+.36*sin(3.95*t+1.4));
+ // Periodic subtle ear twitches during live idle
+ const twitchPulse=(period,offset)=>{
+  if(!liveAnim)return 0;
+  const ph=(t+offset)%period;
+  return bump(ph,0,.06,.11,.24)*sin(ph*Math.PI/.12)*.32;
+ };
+ const earMood=s.face===1?.20:s.face===3?.34:s.face===2?-.26:0;
+ const earDropL=move('earDropL',bound(earMood+.18*B.bow-.0012*vy*dial+.04*roll+twitchPulse(6.1,1.3),-.35,.55),16.5*loose,.40);
+ const earDropR=move('earDropR',bound(earMood+.18*B.bow-.0012*vy*dial-.04*roll+twitchPulse(8.7,4.2),-.35,.55),16.5*loose,.40);
+ const accSwing=move('accSwing',bound(flow*.86-.024*vx*dial+3.6*breeze,-28,28),11.0*loose,.44);
+ const accBounce=move('accBounce',bound(-(.044*vy+.019*grabY)*dial+6*B.impact,-18,18),14.2*loose,.46);
+ const twinL=move('twinL',bound(flow*1.08+4.6*sin(1.92*t+.2)*amp-.026*vx*dial,-32,32),8.5*loose,.46);
+ const twinR=move('twinR',bound(flow*1.08+4.6*sin(1.92*t+1.35)*amp-.026*vx*dial,-32,32),8.8*loose,.46);
+ const eyeJiggleX=move('eyeJigX',bound(-.34*spr.fixate.v-.015*vx,-7,7)*dial,23,.36);
+ const eyeJiggleY=move('eyeJigY',bound(-.26*spr.pitch.v-.012*vy,-5,5)*dial,23,.36);
+ const microEyeX=liveAnim?(.042*sin(1.13*t)+.025*sin(2.87*t+1.2)):0;
+ const microEyeY=liveAnim?(.028*sin(.91*t+.7)+.016*sin(2.31*t)):0;
+ const neonGlow=.5+.5*sin(2.7*t);
+ const vowelVal=s.mint&&reviewStart===null?AoiSpeech.choose(dt,B.lip):'';
  B.bobX=air*hairEnd;B.bobY=air*fall;B.sway=air*spread;
  B.rig={hips,lean,bank,tilt,dip,bowDepth,compression,collarL,collarR,load:bound(hips/27,-1,1),
-   leadX,leadY,yaw,nod,roll,eyeV:v,vowel:blue()&&reviewStart===null?AoiSpeech.choose(dt,B.lip):'',eye:bound((helloNow?1:.65)*eye+.42*u,-1,1),slosh,
+   leadX,leadY,yaw,nod,roll,eyeV:bound(v+microEyeY,-1,1),vowel:vowelVal,eye:bound((helloNow?1:.65)*eye+.42*u+microEyeX,-1,1),slosh,
    mid:air*hairMid,end:air*hairEnd,back:air*rearEnd,rear:air*rearMid,bangs:air*fringe,
    fall:air*fall,fan:air*spread,hem:waist*cloth,clothX:clothX*cloth,clothY:clothY*cloth,
-   hood:hood*cloth,pend:sleeve,pend2:settle,breath:spr.air.x,cloth}
+   hood:hood*cloth,pend:sleeve,pend2:settle,breath:airX,cloth,
+   bustX:bustX*cloth,bustY:bustY*cloth,bustScale:bustScale*cloth,
+   skirtX:skirtX*cloth,skirtFlare:skirtFlare*cloth,skirtWave:skirtWave*cloth,
+   earDropL,earDropR,accSwing:accSwing*air,accBounce:accBounce*air,
+   twinL:twinL*air,twinR:twinR*air,eyeJiggleX,eyeJiggleY,neonGlow}
 }
 function wholePose(){return B.rig}
 let stance;

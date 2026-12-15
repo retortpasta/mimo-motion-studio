@@ -103,6 +103,7 @@ function reviewStep(frameNo){
  for(const state of armStates)sleevePose(state,1/reviewRate);followStep(1/reviewRate,s.tilt*Math.PI/180)
 }
 function renderReview(dt){
+ if(isVTuber()&&!vtCache[s.avatar])return;
  cursorTime+=dt*reviewSpeed;
  const target=reviewCursor();
  if(cursorTime>=(lastReviewFrame+1)/reviewRate&&!paused)pause();
@@ -120,7 +121,7 @@ function renderReview(dt){
 }
 
 function toggleSplit(){
- if(blue()){showArt();return}stopReview();neutralSheet=false;
+ if(specialCast()){showArt();return}stopReview();neutralSheet=false;
  split=split?0:1;
  if(paused)pause();
  ui()

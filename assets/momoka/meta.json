@@ -1,0 +1,100 @@
+{
+  "id": "momoka",
+  "name": "モモカ",
+  "badge": "Momoka",
+  "desc": "苺ミルクの王道アイドル系VTuber。ストロベリーピンクのツインテールとフリルチェックのアイドル衣装。",
+  "theme": {
+    "dot": "linear-gradient(150deg,#d94b7c,#ff9bbd)",
+    "stage": "radial-gradient(ellipse at 50% 36%,#ffffff 1%,#fff2f6 54%,#fbd6e3)",
+    "light": {
+      "accent": "#cf3e73",
+      "active": "#a12454",
+      "wash": "#ffedf3",
+      "desk": "#fdf5f8",
+      "ink": "#3a1e2a",
+      "meta": "#785263",
+      "rule": "#f2d8e3",
+      "edge": "#b58b9d",
+      "rail": "#faecf1",
+      "ring": "#cf3e73",
+      "action": "#cf3e73"
+    },
+    "dark": {
+      "desk": "#201218",
+      "paper": "#2e1c24",
+      "ink": "#fff2f6",
+      "meta": "#ddb8c6",
+      "rule": "#593947",
+      "edge": "#a3768a",
+      "rail": "#3b242e",
+      "accent": "#ff9ec0",
+      "active": "#ffdce8",
+      "wash": "#5c2e43",
+      "ring": "#ffb5cf",
+      "action": "#d94b7c"
+    }
+  },
+  "heightScale": 0.94,
+  "turnaroundFront": {
+    "x": 75,
+    "y": 51,
+    "w": 424,
+    "h": 950,
+    "guides": [
+      [195, "あご"],
+      [225, "肩"],
+      [387, "ウエスト"],
+      [547, "指先"],
+      [672, "膝"]
+    ]
+  },
+  "bodyBox": {
+    "x": -161,
+    "y": 351,
+    "w": 756,
+    "h": 1133
+  },
+  "joints": {
+    "shoulder": [112, 434],
+    "elbow": [56, 616],
+    "wrist": [-2, 780],
+    "armScale": 0.329,
+    "restWrist": 0.41
+  },
+  "head": {
+    "neckX": 217,
+    "neckY": 415,
+    "chinY": 370,
+    "scale": 0.789,
+    "neckWidth": 54,
+    "neckTopColor": "#d89f9a",
+    "neckMidColor": "#f5d3c8",
+    "neckBotColor": "#ffe9df",
+    "outlineColor": "#764854"
+  },
+  "face": {
+    "leftEye": {
+      "cx": 452,
+      "cy": 718,
+      "rx": 37,
+      "ry": 27,
+      "irisR": 23
+    },
+    "rightEye": {
+      "cx": 572,
+      "cy": 718,
+      "rx": 37,
+      "ry": 27,
+      "irisR": 23
+    },
+    "mouth": {
+      "cx": 512,
+      "cy": 795,
+      "w": 44,
+      "h": 11
+    },
+    "lashColor": "#4a2331",
+    "skinColor": "#fff1e8",
+    "blushColor": "#ff94a6"
+  }
+}

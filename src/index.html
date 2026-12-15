@@ -14,7 +14,7 @@
  <input id="reviewSeek" type="range" min="0" max="479" value="0" aria-label="全身チェックのフレーム位置" oninput="seekReview(+this.value)">
 </div>
 <footer><button id="play" aria-label="一時停止" onclick="pause()">Ⅱ</button><button id="follow" onclick="toggle('track')">視線追従</button><button id="mic" onclick="listen()">マイク OFF</button><button id="cam" onclick="camera()">カメラ OFF</button><button id="zero" hidden="" onclick="calibrateCamera()">正面に補正</button><select class="push" id="bg" aria-label="背景"><option>グラデーション</option><option>透過</option><option>グリーン</option><option>暗色</option></select></footer></section>
-<aside><nav><button id="mo" onclick="tab(false)">モーション</button><button id="la" onclick="tab(true)">レイヤー</button><button id="adj" onclick="tune()">顔調整</button></nav><div id="adjust" hidden=""><h3>一枚絵の自動設定</h3><div id="rigpanel"></div><p id="noRig">正面向きの画像を1枚読み込むと使えます。</p></div><div id="motion"><div id="castRow"><div class="row" id="characters"><button id="aoiPick" onclick="pickCast('aoi')"><span></span>アオイ</button><button id="mintPick" onclick="pickCast('mint')"><span></span>ミント</button></div>
+<aside><nav><button id="mo" onclick="tab(false)">モーション</button><button id="la" onclick="tab(true)">レイヤー</button><button id="adj" onclick="tune()">顔調整</button></nav><div id="adjust" hidden=""><h3>一枚絵の自動設定</h3><div id="rigpanel"></div><p id="noRig">正面向きの画像を1枚読み込むと使えます。</p></div><div id="motion"><div id="castRow"><div id="characters"><button id="aoiPick" onclick="pickCast('aoi')"><span></span>アオイ</button><button id="mintPick" onclick="pickCast('mint')"><span></span>ミント</button><button id="kohakuPick" onclick="pickCast('kohaku')"><span></span>コハク</button><button id="lunariaPick" onclick="pickCast('lunaria')"><span></span>ルナリア</button><button id="momokaPick" onclick="pickCast('momoka')"><span></span>モモカ</button><button id="tsubakiPick" onclick="pickCast('tsubaki')"><span></span>ツバキ</button><button id="neonPick" onclick="pickCast('neon')"><span></span>ネオン</button></div>
 <div class="row" id="framing"><button id="bustPick" onclick="setView(true)">上半身</button><button id="fullPick" onclick="setView(false)">全身</button></div></div>
 <div id="aoiPalette" role="group" aria-label="アオイの衣装色" hidden>
  <button type="button" style="--dye:#2b42b7" onclick="setOutfit(0)" title="元の衣装色">青</button>
@@ -139,7 +139,7 @@
   </div>
 </dialog>
 
-<dialog id="sheetDialog" style="width:min(1000px,96vw);max-height:94vh"><b>ミントの三面図</b><img alt="同じ縮尺の正面・左側面・背面。頭頂、肩、裾、足底の高さを水平線で対応づけた設定画" style="display:block;width:100%;max-height:72vh;object-fit:contain;margin:10px 0" src="data:image/png;base64,{{base64:assets/minto/turnaround.png}}"><p>正面の目安　頭幅は肩幅の約0.76倍。あごから上着の裾までは頭の高さの約2.3倍。</p><button onclick="sheetDialog.close()">閉じる</button></dialog><dialog id="help"><b>モデルを読み込む</b><p>自作・利用許可のある素材を選択。現在の編集は置き換わります。必要なら先に「保存」してください。</p><button class="primary" onclick="files.click()">画像・ZIP・JSON とパーツを選ぶ</button><button onclick="folder.click()">フォルダを選ぶ</button><p>PNG / WebP / JPEG、LobeHub の manifest.json、LangCore の rig.json、Nano Banana 3 Rig の rig_manifest.json、KomaRig の rig.model.json に対応（簡易変換）。複数画像だけの場合は同じサイズで用意し、ファイル名の昇順で奥から配置します。</p><button onclick="location.reload()">起動時の状態に戻す</button><button onclick="help.close()">キャンセル</button></dialog>
+<dialog id="sheetDialog" style="width:min(1000px,96vw);max-height:94vh"><b>ミントの三面図</b><img alt="同じ縮尺の正面・左側面・背面。頭頂、肩、裾、足底の高さを水平線で対応づけた設定画" style="display:block;width:100%;max-height:72vh;object-fit:contain;margin:10px 0" src="data:image/png;base64,{{base64:assets/minto/turnaround.png}}"><p>正面の目安　頭幅は肩幅の約0.76倍。あごから上着の裾までは頭の高さの約2.3倍。</p><button onclick="sheetDialog.close()">閉じる</button></dialog><dialog id="kohakuSheet" style="width:min(1000px,96vw);max-height:94vh"><b>コハクの三面図</b><img alt="コハクの同じ縮尺の正面・左側面・背面。頭頂、肩、裾、足底の高さを揃えた設定画" style="display:block;width:100%;max-height:72vh;object-fit:contain;margin:10px 0" src="{{image:assets/kohaku/turnaround.png}}"><p>ハニーアンバーからサンセットオレンジの外ハネボブと太陽モチーフのテックジャケット。アオイ・ミントと同じ比率で全身・表情・揺れに対応しています。</p><button onclick="kohakuSheet.close()">閉じる</button></dialog><dialog id="help"><b>モデルを読み込む</b><p>自作・利用許可のある素材を選択。現在の編集は置き換わります。必要なら先に「保存」してください。</p><button class="primary" onclick="files.click()">画像・ZIP・JSON とパーツを選ぶ</button><button onclick="folder.click()">フォルダを選ぶ</button><p>PNG / WebP / JPEG、LobeHub の manifest.json、LangCore の rig.json、Nano Banana 3 Rig の rig_manifest.json、KomaRig の rig.model.json に対応（簡易変換）。複数画像だけの場合は同じサイズで用意し、ファイル名の昇順で奥から配置します。</p><button onclick="location.reload()">起動時の状態に戻す</button><button onclick="help.close()">キャンセル</button></dialog>
 <input hidden="" multiple="" type="file" id="files"><input hidden="" type="file" webkitdirectory="" id="folder">
 <dialog id="exp"><b>書き出し</b><button onclick="shot()">透過 PNG で撮影</button><button onclick="save(true)">OBS 用の透過 HTML</button><p>OBS のブラウザソースでローカルファイルを選択。マイクは引き継ぎません。「保存」では素材と設定を含む編集可能な HTML を作成します。</p><button onclick="exp.close()">閉じる</button></dialog><div role="status" id="msg"></div>
 <script>{{text:vendor/face-api/face-api.js}}</script><script type="application/json" id="det">{{json:vendor/face-api/tiny-face-detector.json}}</script><script type="application/json" id="marks">{{json:vendor/face-api/face-landmark-68-tiny.json}}</script><script type="application/json" id="wasmFiles">{{json:vendor/tfjs/wasm.json}}</script><script type="application/json" id="bodyGraph">{{text:vendor/movenet/movenet-lightning.json}}</script><script type="application/octet-stream" id="bodyWeights">{{base64:vendor/movenet/movenet-lightning.bin}}</script><dialog id="aoiSheet" aria-labelledby="aoiTitle">
@@ -151,11 +151,49 @@
  <div id="fitMixer" hidden><div class="row"><span>三面図</span><input aria-label="モデルの表示濃度" id="mixRatio" type="range" value="50" min="0" max="100" oninput="drawFit()"><span>モデル</span></div>
  <div class="sheetTabs" id="mixChoice"><button onclick="mixPick(false)">v6.15</button><button onclick="mixPick(true)">v6.23</button></div></div>
  <div class="row fitHelp"><label><input type="checkbox" id="fitGuides" onchange="drawFit()" checked>補助線</label>
- <button class="push" onclick="fitView.toBlob(b=>download(b,'Aoi-reference.png'))">PNG 保存</button></div>
+ <button class="push" onclick="fitView.toBlob(b=>download(b,fitCast[0].toUpperCase()+fitCast.slice(1)+'-reference.png'))">PNG 保存</button></div>
  <p id="fitNote"></p>
 </dialog>
-<dialog id="artDialog"><div class="row"><b>アオイ　/　モデル素材</b><button class="push" onclick="artDialog.close()">閉じる</button></div><canvas id="artPreview" width="1500" height="1040"></canvas><p>左から頭部、上着、袖、パンツと靴。両腕は左右対称に配置し、手はミントと共通です。</p></dialog><script type="application/octet-stream" id="turnArt">data:image/png;base64,{{base64:assets/aoi/turnaround.png}}</script><script type="application/octet-stream" id="oldAoi">data:image/png;base64,{{base64:assets/aoi/prior-fit.png}}</script><script id="blueHead" type="application/octet-stream">data:image/png;base64,{{base64:assets/aoi/head.png}}</script>
+<dialog id="artDialog"><div class="row"><b id="artTitle">アオイ　/　モデル素材</b><button class="push" onclick="artDialog.close()">閉じる</button></div><canvas id="artPreview" width="1500" height="1040"></canvas><p id="artCaption">左から頭部、上着、袖、パンツと靴。両腕は左右対称に配置し、手はミントと共通です。</p></dialog><script type="application/octet-stream" id="turnArt">data:image/png;base64,{{base64:assets/aoi/turnaround.png}}</script><script type="application/octet-stream" id="oldAoi">data:image/png;base64,{{base64:assets/aoi/prior-fit.png}}</script><script id="blueHead" type="application/octet-stream">data:image/png;base64,{{base64:assets/aoi/head.png}}</script>
 <script id="blueKit" type="application/octet-stream">data:image/png;base64,{{base64:assets/aoi/jacket.png}}</script>
 <script id="mintPants" type="application/octet-stream">data:image/png;base64,{{base64:assets/aoi/trousers.png}}</script>
+<script id="kohakuJacket" type="application/octet-stream">{{image:assets/kohaku/jacket.png}}</script>
+<script id="kohakuPants" type="application/octet-stream">{{image:assets/kohaku/trousers.png}}</script>
+<script id="kohakuArm" type="application/octet-stream">{{image:assets/kohaku/upperSleeve.png}}</script>
+<script id="kohakuBack" type="application/octet-stream">{{image:assets/kohaku/back.png}}</script>
+<script id="kohakuFront" type="application/octet-stream">{{image:assets/kohaku/front.png}}</script>
+<script id="kohakuIrisL" type="application/octet-stream">{{image:assets/kohaku/iris_L.png}}</script>
+<script id="kohakuIrisR" type="application/octet-stream">{{image:assets/kohaku/iris_R.png}}</script>
+<script id="kohakuBrowL" type="application/octet-stream">{{image:assets/kohaku/brow_L.png}}</script>
+<script id="kohakuBrowR" type="application/octet-stream">{{image:assets/kohaku/brow_R.png}}</script>
+<script id="kohakuLashesL" type="application/octet-stream">{{image:assets/kohaku/lashes_L.png}}</script>
+<script id="kohakuLashesR" type="application/octet-stream">{{image:assets/kohaku/lashes_R.png}}</script>
+<script id="kohakuMouth" type="application/octet-stream">{{image:assets/kohaku/mouth.png}}</script>
+<script id="vtMeta_lunaria" type="application/json">{{json:assets/lunaria/meta.json}}</script>
+<script id="vtImg_lunaria_turnaround" type="application/octet-stream">{{image:assets/lunaria/turnaround.png}}</script>
+<script id="vtImg_lunaria_body" type="application/octet-stream">{{image:assets/lunaria/body.png}}</script>
+<script id="vtImg_lunaria_arm" type="application/octet-stream">{{image:assets/lunaria/arm.png}}</script>
+<script id="vtImg_lunaria_face" type="application/octet-stream">{{image:assets/lunaria/face.png}}</script>
+<script id="vtImg_lunaria_front" type="application/octet-stream">{{image:assets/lunaria/front.png}}</script>
+<script id="vtMeta_momoka" type="application/json">{{json:assets/momoka/meta.json}}</script>
+<script id="vtImg_momoka_turnaround" type="application/octet-stream">{{image:assets/momoka/turnaround.png}}</script>
+<script id="vtImg_momoka_body" type="application/octet-stream">{{image:assets/momoka/body.png}}</script>
+<script id="vtImg_momoka_arm" type="application/octet-stream">{{image:assets/momoka/arm.png}}</script>
+<script id="vtImg_momoka_face" type="application/octet-stream">{{image:assets/momoka/face.png}}</script>
+<script id="vtImg_momoka_front" type="application/octet-stream">{{image:assets/momoka/front.png}}</script>
+<script id="vtImg_momoka_back" type="application/octet-stream">{{image:assets/momoka/back.png}}</script>
+<script id="vtMeta_tsubaki" type="application/json">{{json:assets/tsubaki/meta.json}}</script>
+<script id="vtImg_tsubaki_turnaround" type="application/octet-stream">{{image:assets/tsubaki/turnaround.png}}</script>
+<script id="vtImg_tsubaki_body" type="application/octet-stream">{{image:assets/tsubaki/body.png}}</script>
+<script id="vtImg_tsubaki_arm" type="application/octet-stream">{{image:assets/tsubaki/arm.png}}</script>
+<script id="vtImg_tsubaki_face" type="application/octet-stream">{{image:assets/tsubaki/face.png}}</script>
+<script id="vtImg_tsubaki_front" type="application/octet-stream">{{image:assets/tsubaki/front.png}}</script>
+<script id="vtMeta_neon" type="application/json">{{json:assets/neon/meta.json}}</script>
+<script id="vtImg_neon_turnaround" type="application/octet-stream">{{image:assets/neon/turnaround.png}}</script>
+<script id="vtImg_neon_body" type="application/octet-stream">{{image:assets/neon/body.png}}</script>
+<script id="vtImg_neon_arm" type="application/octet-stream">{{image:assets/neon/arm.png}}</script>
+<script id="vtImg_neon_face" type="application/octet-stream">{{image:assets/neon/face.png}}</script>
+<script id="vtImg_neon_front" type="application/octet-stream">{{image:assets/neon/front.png}}</script>
+<script id="vtImg_neon_back" type="application/octet-stream">{{image:assets/neon/back.png}}</script>
 <script id="data" type="application/json">{{json:src/defaults.json}}</script>
 <script>{{scripts:src/scripts.txt}}</script></body></html>

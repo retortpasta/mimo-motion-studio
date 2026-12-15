@@ -1,7 +1,7 @@
 // Re-use Minto's separate face parts at the scale of the character sheet.
 // The crown is pinned. The two sides and the back share boundary vertices.
-let portrait=null;
-function preparePortrait(){
+let portrait=null,kohakuPortrait=null;
+function preparePortrait(overrides=null){
  const parts=Object.fromEntries(s.list.map(o=>[o.id,o]));
  if(!['front','back','skin','iris_L','iris_R','mouth','open'].every(k=>parts[k]&&images.has(parts[k].url)))return null;
  const panel=(w,h)=>{const el=document.createElement('canvas');el.width=w;el.height=h;return el};
@@ -9,8 +9,9 @@ function preparePortrait(){
  const bangs=panel(1122,934),surface=panel(930,792);
  function draw(g,id,x=0,y=0){
   const piece=parts[id];if(!piece||!piece.show)return;
-  const im=images.get(piece.url);if(!im)return;
-  g.save();g.globalAlpha=piece.alpha/100;g.drawImage(im,piece.x+piece.dx+x,piece.y+piece.dy+y,piece.width,piece.height);g.restore()
+  if(overrides&&Object.prototype.hasOwnProperty.call(overrides,id)&&!overrides[id])return;
+  const im=(overrides&&overrides[id])||images.get(piece.url);if(!im)return;
+  g.save();g.globalAlpha*=piece.alpha/100;g.drawImage(im,piece.x+piece.dx+x,piece.y+piece.dy+y,piece.width,piece.height);g.restore()
  }
  const front=bangs.getContext('2d');draw(front,'front');draw(front,'star');
  const rear=panel(1122,934);draw(rear.getContext('2d'),'back');
@@ -28,21 +29,32 @@ function preparePortrait(){
    g.save();g.translate(center,565);g.rotate(side*(.034*B.bow-.026*m)+.031*p.yaw);g.translate(-center,-565);
    draw(g,'brow'+k,2*p.yaw,(surprised?-20:0)+5*squeeze-5*m+side*p.roll*19+2*p.nod);
    g.restore();
-   if(squeeze<.94){
-    g.save();g.translate(0,571+7*squeeze);g.scale(1,(1-.94*squeeze)*(surprised?1.09:1));g.translate(0,-571);
+   const closed=ease((squeeze-.73)/.19);
+   if(closed<1){
+    g.save();g.globalAlpha=1-closed;g.translate(0,571+8*squeeze-(smile?4:0));g.scale(1,(1-.92*squeeze)*(surprised?1.09:1));g.translate(0,-571);
     draw(g,'sclera'+k);
     g.save();g.clip(side<0?maskL:maskR);
-    draw(g,'iris'+k,18*p.eye+p.slosh*.42,bound(9*p.nod+v*8,-12,12));g.restore();
+    draw(g,'iris'+k,18*p.eye+(p.slosh||0)*.42+(p.eyeJiggleX||0)*1.2,bound(9*p.nod+(p.eyeV||v)*8+(p.eyeJiggleY||0),-13,13));g.restore();
     draw(g,'lashes'+k);
-    g.restore()
+    g.restore();
+    if(closed>0){
+     g.save();g.globalAlpha=closed;
+     draw(g,(smile?'smile':'closed')+k);g.restore();
+    }
    }else draw(g,(smile?'smile':'closed')+k);
   }
-  if(m<.09)draw(g,'mouth');
-  else{
-   g.save();g.translate(564,735);g.scale(surprised?.7:1,.22+.92*m);g.translate(-564,-735);draw(g,'open');g.restore()
+  const opening=ease((m-.025)/.105);
+  if(opening<1){g.save();g.globalAlpha=1-opening;draw(g,'mouth');g.restore()}
+  if(opening>0){
+   const [width,height]=vtVowelPose(p.vowel,surprised);
+   g.save();g.globalAlpha=opening;g.translate(564,735);
+   g.scale(width/.54,(.10+1.04*m)*height/.64);
+   g.translate(-564,-735);draw(g,'open');g.restore()
   }
  }
- const gl=surface.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});
+ // The silhouette is inside the alpha texture. Multisampling the outer
+ // rectangle adds a resolve pass to both draws without smoothing the hair.
+ const gl=surface.getContext('webgl',{alpha:true,antialias:false,depth:false,premultipliedAlpha:true});
  let render;
  if(gl){
   const program=gl.createProgram();
@@ -76,26 +88,36 @@ function preparePortrait(){
     let ptr=0;
     for(let j=0;j<rows;j++){
      const h=j/(rows-1),y=h*layer.height+(skin?208:0);
-     const mid=ease((y-235)/378),end=ease((y-486)/377);
+     const mid=ease((y-300)/340),end=ease((y-520)/360);
      for(let i=0;i<cols;i++){
       const q=i/(cols-1),x=q*layer.width+(skin?225:0),d=x-561,ax=Math.abs(d);
-      let dx=0,dy=0;
+      // Unified spherical crown dome shared by face, bangs & back hair so upper head never dents on yaw/pitch.
+      const uDome=Math.min(1,ax/385);
+      const dome=1-ease((uDome-.15)/.83);
+      const vTop=ease((y-75)/240);
+      const crownX=p.yaw*(48*dome*(.36+.64*vTop))-d*.016*p.yaw*p.yaw*dome;
+      const crownY=p.nod*(31*dome*(.36+.64*vTop))-.012*p.yaw*d*dome;
+      let dx=crownX,dy=crownY;
       if(skin){
-       // A shallow face volume gives the nose and eyes more parallax than the ears.
-       const depth=Math.max(0,1-(d/278)**2-((y-570)/403)**2);
-       dx=p.yaw*(59*depth-8)-d*.024*p.yaw*p.yaw;
-       dy=p.nod*(37*depth-4)-.016*p.yaw*d
+       // Subtle nose/cheek relief only in lower-mid face, blending seamlessly into the dome.
+       const cheekDepth=Math.max(0,1-(d/240)**2-((y-625)/240)**2);
+       dx+=p.yaw*12*cheekDepth;
+       dy+=p.nod*7*cheekDepth;
       }else{
-       const strand=ease((ax-108)/215),fringe=ease((y-189)/254)*(1-end)*(1-strand);
+       const isRear=layer===rear;
+       const strand=ease((ax-115)/215);
+       const fringe=isRear?0:ease((y-280)/200)*(1-end)*(1-strand);
        const side=mid*(1-end)*p.mid+end*p.end;
-       const back=mid*(1-end)*p.rear+end*p.back;
-       const weight=ease((ax-46)/195);
-       const drift=(weight*side+(1-weight)*back)*(1-.67*fringe)+fringe*p.bangs;
+       const backW=mid*(1-end)*p.rear+end*p.back;
+       const weight=ease((ax-55)/195);
+       const drift=(weight*side+(1-weight)*backW)*(1-.62*fringe)+fringe*p.bangs;
        const fan=bound(d/210,-1,1)*p.fan*end;
-       const layerDepth=fringe*44+strand*13*mid-13*end*(1-strand);
-       dx=3.78*(drift+fan)+p.yaw*layerDepth;
-       dy=3.78*(p.fall*(.24*mid+.76*end)+.20*end*side*bound(d/280,-1,1))
-          +(28*fringe-13*end)*p.nod-.011*p.yaw*d*mid
+       // Ahoge bounce at very top crown (y < 145)
+       const ahoge=overrides&&!isRear?(1-ease((y-55)/95))*(1-ease((ax-35)/110)):0;
+       const extraDepth=isRear?(-14*end*dome):(fringe*10*dome);
+       dx+=3.9*(drift+fan)+p.yaw*extraDepth+ahoge*(p.accSwing||0)*2.1;
+       dy+=3.8*(p.fall*(.22*mid+.78*end)+.20*end*side*bound(d/280,-1,1))
+          +ahoge*(p.accBounce||0)*1.3;
       }
       A[ptr++]=x+dx;A[ptr++]=y+dy;A[ptr++]=q;A[ptr++]=h
      }
@@ -121,32 +143,35 @@ function preparePortrait(){
    return [3.78*(mid*m*(1-w)+tip*w+p.bangs*.29*m*(1-w))+15*p.yaw*m,
            y+3.78*p.fall*(.21*m+.79*w)]
   };
-  for(let y=64;y<896;y+=8){
-   const a=row(y),b=row(y+8);
+  for(let y=0;y<img.height;y+=8){
+   const a=row(y),b=row(y+8),h=Math.min(8.4,img.height-y);
    c.save();c.transform(1,0,(b[0]-a[0])/8,(b[1]-a[1])/8,a[0],a[1]);
-   c.drawImage(img,0,y,1122,8.4,0,0,1122,8.4);c.restore()
+   c.drawImage(img,0,y,img.width,h,0,0,img.width,h);c.restore()
   }
  }
 }
 function paintPortrait(bl,m,angle){
- if(!portrait){flatPortrait(bl,m,angle);return}
- const p=stance,base=sheetPoint(217,245);
- const scaleX=.255,scaleY=.269*(1-.073*B.bow-.022*B.nod);
- const pivotX=base.x+p.leadX+34*Math.sin(p.roll);
- const pivotY=base.y-44+p.leadY;
+ const active=amber()&&kohakuPortrait?kohakuPortrait:portrait;
+ if(!active){flatPortrait(bl,m,angle);return}
+ const p=stance,isK=amber();
+ const chinBase=sheetPoint(217,isK?245:244),collarBase=sheetPoint(217,isK?270:274);
+ const scaleX=.268,scaleY=(isK?.274:.276)*(1-.073*B.bow-.022*B.nod);
+ const pivotX=chinBase.x+p.leadX+28*Math.sin(p.roll);
+ const pivotY=chinBase.y+p.leadY;
  const part=back=>{
-  c.save();c.translate(pivotX,pivotY);c.rotate(p.roll);c.scale(scaleX,scaleY);c.translate(-561,-742);
-  c.imageSmoothingQuality='high';portrait(back,bl,m,p);c.restore()
+  c.save();c.translate(pivotX,pivotY);c.rotate(p.roll);c.scale(scaleX,scaleY);c.translate(-561,-867);
+  c.imageSmoothingQuality='high';active(back,bl,m,p);c.restore()
  };
  part(true);
- // Connect the jaw pivot to the two real collar anchors even while looking up.
- const l=sheetPoint(192,245),r=sheetPoint(242,245);
- const shadow=c.createLinearGradient(base.x,base.y-38,base.x,base.y+5);
- shadow.addColorStop(0,'#a36060');shadow.addColorStop(.7,'#d49281');shadow.addColorStop(1,'#efb7a6');
- c.save();c.beginPath();c.moveTo(l.x,l.y);c.quadraticCurveTo(base.x,base.y+4,r.x,r.y);
- c.quadraticCurveTo(r.x-2,base.y-19,pivotX+25,pivotY-6);
- c.lineTo(pivotX-25,pivotY-6);c.quadraticCurveTo(l.x+2,base.y-19,l.x,l.y);
- c.fillStyle=shadow;c.fill();c.strokeStyle='#8a5550';c.lineWidth=1.05;c.stroke();c.restore();
+ // Slim natural neck connecting the jaw pivot cleanly into the collar.
+ const nh=isK?16:17;
+ const l=sheetPoint(217-nh-2,isK?270:274),r=sheetPoint(217+nh+2,isK?270:274);
+ const shadow=c.createLinearGradient(collarBase.x,pivotY-32,collarBase.x,collarBase.y+6);
+ shadow.addColorStop(0,'#a36060');shadow.addColorStop(.65,'#dfb09f');shadow.addColorStop(1,'#f8d3c2');
+ c.save();c.beginPath();c.moveTo(l.x,l.y);c.quadraticCurveTo(collarBase.x,collarBase.y+5,r.x,r.y);
+ c.quadraticCurveTo(r.x-3,(collarBase.y+pivotY)*.5,pivotX+nh,pivotY-32);
+ c.lineTo(pivotX-nh,pivotY-32);c.quadraticCurveTo(l.x+3,(collarBase.y+pivotY)*.5,l.x,l.y);
+ c.fillStyle=shadow;c.fill();c.strokeStyle='#8a5550';c.lineWidth=.9;c.stroke();c.restore();
  part(false)
 }
 

@@ -166,7 +166,7 @@ const AoiRig=(()=>{
 function drawArmhole(state){
  const side=state.side,angle=state.upper-.13,raised=ease((angle-.44)/1.35);
  if(raised<=0)return;
- const S=blue()?AoiRig.joint(side)[0]:{x:side<0?89:345,y:337};
+ const S=blue()?AoiRig.joint(side)[0]:amber()?{x:side<0?108:326,y:324}:{x:side<0?103:331,y:334};
  const shoulderX=S.x,root=sheetPoint(shoulderX,S.y);
  const shrug=1-Math.cos(angle),ox=root.x+side*3*shrug,oy=root.y-14*shrug;
  const attach=(length,width)=>({x:ox+side*(length*Math.sin(angle)+width*Math.cos(angle)),y:oy+length*Math.cos(angle)-width*Math.sin(angle)});
@@ -178,7 +178,7 @@ function drawArmhole(state){
  const rib=sheetPoint(shoulderX-side*(blue()?39:43),S.y+64);
  const hollow=sheetPoint(shoulderX+side*raised*(16-15*tuck),S.y+28-19*raised);
  const cloth=c.createLinearGradient(top.x,top.y,rib.x,rib.y);
- const seam=blue()?outfitSeam:mintSeam;
+ const seam=blue()?outfitSeam:amber()?kohakuSeam:mintSeam;
  cloth.addColorStop(0,seam[0]);cloth.addColorStop(.45,seam[1]);cloth.addColorStop(1,seam[2]);
  c.save();c.beginPath();c.moveTo(neck.x,neck.y);
  c.quadraticCurveTo(ox,oy-8,top.x,top.y);c.lineTo(under.x,under.y);
@@ -188,7 +188,7 @@ function drawArmhole(state){
 }
 function drawPrintArm(side,fore=false){
  const state=armStates[side<0?0:1];
- const [shoulder,elbow,wrist]=blue()?AoiRig.joint(side):[{x:side<0?89:345,y:337},{x:side<0?84:350,y:516},{x:side<0?49:385,y:719}];
+ const [shoulder,elbow,wrist]=blue()?AoiRig.joint(side):amber()?[{x:side<0?108:326,y:324},{x:side<0?96:338,y:512},{x:side<0?53:381,y:737}]:[{x:side<0?103:331,y:334},{x:side<0?92:342,y:518},{x:side<0?55:379,y:720}];
  const swing=state.waveSwing||0;
  const loose=1-ease((Math.abs(state.upper-.13)+Math.abs(state.bend+.13))/.82);
  const trail=loose*side*stance.pend;

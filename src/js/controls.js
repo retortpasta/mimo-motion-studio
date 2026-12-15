@@ -47,7 +47,7 @@ function range(obj,key,title,min=0,max=100){
  l.append(o,r);return l
 }
 function tune(){if(paused)pause();motion.hidden=layers.hidden=true;adjust.hidden=false;la.classList.remove('on');mo.classList.remove('on');adj.classList.add('on');noRig.hidden=!!s.rig;rigUI()}
-function tab(b){if(b&&blue()){showArt();return}if(b)closeTouch();if(b&&reviewStart!==null){stopReview();leavePose()}if(b&&s.mint&&s.sheetModel!==false){s.sheetModel=false;neutralSheet=false;say('レイヤー編集は上半身モデルに切り替わります');ui()}adjust.hidden=true;adj.classList.remove('on');motion.hidden=b;layers.hidden=!b;la.classList.toggle('on',b);mo.classList.toggle('on',!b);if(b)rail()}
+function tab(b){if(b&&specialCast()){showArt();return}if(b)closeTouch();if(b&&reviewStart!==null){stopReview();leavePose()}if(b&&s.mint&&s.sheetModel!==false){s.sheetModel=false;neutralSheet=false;say('レイヤー編集は上半身モデルに切り替わります');ui()}adjust.hidden=true;adj.classList.remove('on');motion.hidden=b;layers.hidden=!b;la.classList.toggle('on',b);mo.classList.toggle('on',!b);if(b)rail()}
 function ui(){
  reviewDirty=true;updateCast();
  for(const [i,b] of Array.from(responseButtons.children).entries()){
@@ -65,9 +65,9 @@ for(let [i,btn] of [...moods.children].entries())btn.classList.toggle('on',Objec
 
 followCard.hidden=quickSway.hidden=demoBar.hidden=!s.mint;adj.hidden=!!s.mint
 autoBtn.className=s.playDemo?'on':'';autoBtn.textContent=s.playDemo?'Ⅱ 自動演技':'▷ 自動演技'
-breakBtn.className=split?'on':'';breakBtn.textContent=blue()?'素材を見る':split?'元に戻す':'分解表示'
+breakBtn.className=split?'on':'';breakBtn.textContent=specialCast()?'素材を見る':split?'元に戻す':'分解表示'
 
-badge.textContent=(s.mint?(blue()?'Aoi':'Minto'):s.name.slice(0,32))+(paused?'  ・ 一時停止':'');pct.textContent=Math.round(s.zoom*100)+'%';follow.classList.toggle('on',s.track)
+badge.textContent=(s.mint?(blue()?'Aoi':amber()?'Kohaku':isVTuber()?(vtuberMeta(s.avatar)?.badge||s.avatar):'Minto'):s.name.slice(0,32))+(paused?'  ・ 一時停止':'');pct.textContent=Math.round(s.zoom*100)+'%';follow.classList.toggle('on',s.track)
 faces.replaceChildren(...['ふつう','にっこり','びっくり','おやすみ'].map((n,j)=>{let b=document.createElement('button');b.textContent=['•‿•　','^‿^　','° o °　','– ‿ –　'][j]+n;b.className=s.face===j?'on':'';b.onclick=()=>{s.face=j;refreshSetting('face');ui()};return b}))
 sliders.replaceChildren(...Object.keys(base).slice(0,5).map((k,i)=>s.mint&&k==='wind'?null:range(s,k,['呼吸','髪・揺れ','まばたき頻度','口の開き','首の傾き °'][i],i===4?-25:0,i===4?25:100)).filter(Boolean))
 swayTuning.replaceChildren(...(s.mint?[range(s,'wind','髪の揺れ'),range(s,'drape','服の揺れ'),range(s,'inertia','揺り返し')]:[]))

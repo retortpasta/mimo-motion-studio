@@ -1,0 +1,99 @@
+{
+  "id": "tsubaki",
+  "name": "ツバキ",
+  "badge": "Tsubaki",
+  "desc": "白狐耳の和モダン巫女系VTuber。漆黒と朱色の姫カットロングに椿の花飾りとモダン袴スタイル。",
+  "theme": {
+    "dot": "linear-gradient(150deg,#b81d31,#ff7878)",
+    "stage": "radial-gradient(ellipse at 50% 36%,#ffffff 1%,#fff2f1 54%,#f8d5d3)",
+    "light": {
+      "accent": "#b82435",
+      "active": "#8d1523",
+      "wash": "#ffecee",
+      "desk": "#fcf4f4",
+      "ink": "#331b1e",
+      "meta": "#6e4d51",
+      "rule": "#efd6d8",
+      "edge": "#b0888c",
+      "rail": "#f8ebeb",
+      "ring": "#b82435",
+      "action": "#b82435"
+    },
+    "dark": {
+      "desk": "#1d1113",
+      "paper": "#2b1a1d",
+      "ink": "#fdf2f3",
+      "meta": "#d8b8bc",
+      "rule": "#54363b",
+      "edge": "#9c7278",
+      "rail": "#382226",
+      "accent": "#ff8f99",
+      "active": "#ffd9dd",
+      "wash": "#592930",
+      "ring": "#ffadb5",
+      "action": "#c93244"
+    }
+  },
+  "heightScale": 1.03,
+  "turnaroundFront": {
+    "x": 123,
+    "y": 21,
+    "w": 434,
+    "h": 984,
+    "guides": [
+      [212, "あご"],
+      [242, "肩"],
+      [377, "ウエスト"],
+      [574, "指先"],
+      [714, "膝"]
+    ]
+  },
+  "bodyBox": {
+    "x": -175,
+    "y": 309,
+    "w": 784,
+    "h": 1176
+  },
+  "joints": {
+    "shoulder": [108, 398],
+    "elbow": [50, 624],
+    "wrist": [2, 751],
+    "armScale": 0.3514
+  },
+  "head": {
+    "neckX": 217,
+    "neckY": 368,
+    "chinY": 326,
+    "scale": 0.386,
+    "neckWidth": 44,
+    "neckTopColor": "#c99694",
+    "neckMidColor": "#efd0c6",
+    "neckBotColor": "#fde6dd",
+    "outlineColor": "#5c363e"
+  },
+  "face": {
+    "leftEye": {
+      "cx": 410,
+      "cy": 620,
+      "rx": 61,
+      "ry": 33,
+      "irisR": 33
+    },
+    "rightEye": {
+      "cx": 614,
+      "cy": 620,
+      "rx": 61,
+      "ry": 33,
+      "irisR": 33
+    },
+    "mouth": {
+      "cx": 512,
+      "cy": 762,
+      "w": 82,
+      "h": 27
+    },
+    "lashColor": "#2a141c",
+    "skinColor": "#fde7de",
+    "blushColor": "#ec7685"
+  }
+}

@@ -20,7 +20,12 @@ function sleevePose(state,dt){
    state.waveFollow=envelope*Math.sin((when-.70)*Math.PI*2/.53-.70);state.waveTime=when;state.wavePalm=bump(when,.26,.64,2.17,2.69);
   }
   const [lift,flex,turn]=sheetGesture(state,name,when);
-  upper=.13+lift+idle*.30+.51*B.flight+.06*B.crouch;
+  const liveIdle=!name&&!manual&&reviewStart===null&&!helloNow&&!blue()?1:0;
+  const br=spr.air?.x||0;
+  const breathArm=liveIdle*(.018*br+.014*Math.sin(t*1.65+state.side*.9));
+  const breathElbow=liveIdle*(.026*Math.sin(t*1.65-.55+state.side*.8)-.018*br);
+  const breathWrist=liveIdle*(.048*Math.sin(t*1.65-1.15+state.side*.8));
+  upper=.13+lift+idle*.30+breathArm+.51*B.flight+.06*B.crouch;
   // Forward rotation shortens the forearm projection without thinning the cuff.
   if(name==='fold')fs=1-.33*bump(when,.48,1.08,2.18,2.90);
   if(name==='raise'&&(!feed||reviewStart!==null)){
@@ -29,8 +34,8 @@ function sleevePose(state,dt){
    // still uses discrete poses.
    if(open>0)state.palmIndex=10+(blue()?open*7:Math.round(open*7));
   }
-  bend=-.13+flex+idle*.12+.29*B.flight+.13*B.crouch;
-  wrist=turn-.09*B.flight;
+  bend=-.13+flex+idle*.12+breathElbow+.29*B.flight+.13*B.crouch;
+  wrist=turn+breathWrist-.09*B.flight;
  }
  // Use the same wave chain for the greeting, the normal action and the full review.
  if(blue()&&s.sheetModel!==false&&!split&&state.side<0&&!manual&&(helloNow||waveTime>=0&&waveTime<=2.7)){

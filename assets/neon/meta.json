@@ -1,0 +1,99 @@
+{
+  "id": "neon",
+  "name": "ネオン",
+  "badge": "Neon",
+  "desc": "サイバーパンク＆ゲーマー系VTuber。プラチナウルフカットに猫耳ヘッドセットとネオン発光ストリート衣装。",
+  "theme": {
+    "dot": "linear-gradient(150deg,#008ca8,#3cf5dd)",
+    "stage": "radial-gradient(ellipse at 50% 36%,#ffffff 1%,#e9fbfd 54%,#c8eef5)",
+    "light": {
+      "accent": "#0a849e",
+      "active": "#056175",
+      "wash": "#e6f9fc",
+      "desk": "#f0f9fb",
+      "ink": "#162c33",
+      "meta": "#496973",
+      "rule": "#cfe6ec",
+      "edge": "#7ea4b0",
+      "rail": "#e9f5f8",
+      "ring": "#0a849e",
+      "action": "#0a849e"
+    },
+    "dark": {
+      "desk": "#0e181c",
+      "paper": "#17252b",
+      "ink": "#ecfbff",
+      "meta": "#a8cdd6",
+      "rule": "#2f4b54",
+      "edge": "#6e94a0",
+      "rail": "#20333b",
+      "accent": "#6deeff",
+      "active": "#cffaff",
+      "wash": "#1e4652",
+      "ring": "#8af3ff",
+      "action": "#129cb8"
+    }
+  },
+  "heightScale": 0.99,
+  "turnaroundFront": {
+    "x": 139,
+    "y": 52,
+    "w": 327,
+    "h": 935,
+    "guides": [
+      [181, "あご"],
+      [216, "肩"],
+      [370, "ウエスト"],
+      [550, "指先"],
+      [663, "膝"]
+    ]
+  },
+  "bodyBox": {
+    "x": -187,
+    "y": 280,
+    "w": 807,
+    "h": 1211
+  },
+  "joints": {
+    "shoulder": [98, 400],
+    "elbow": [51, 562],
+    "wrist": [13, 722],
+    "armScale": 0.352
+  },
+  "head": {
+    "neckX": 217,
+    "neckY": 335,
+    "chinY": 301,
+    "scale": 0.379,
+    "neckWidth": 34,
+    "neckTopColor": "#d7b0a5",
+    "neckMidColor": "#f3d5c6",
+    "neckBotColor": "#fdebdd",
+    "outlineColor": "#5c444a"
+  },
+  "face": {
+    "leftEye": {
+      "cx": 401,
+      "cy": 613,
+      "rx": 62,
+      "ry": 44,
+      "irisR": 34
+    },
+    "rightEye": {
+      "cx": 623,
+      "cy": 613,
+      "rx": 62,
+      "ry": 44,
+      "irisR": 34
+    },
+    "mouth": {
+      "cx": 512,
+      "cy": 752,
+      "w": 100,
+      "h": 18
+    },
+    "lashColor": "#2b2028",
+    "skinColor": "#fde4d5",
+    "blushColor": "#f4a498"
+  }
+}

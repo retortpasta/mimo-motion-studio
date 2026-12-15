@@ -81,10 +81,29 @@ def main():
             result[name] = page.evaluate(test)
         if result["playback"] or result["devices"] != 8:
             raise RuntimeError(result)
+        cast = Path(__file__).with_name("cast.js").read_text(encoding="utf-8")
+        result["castHeights"] = page.evaluate(cast)
         if errors:
             raise RuntimeError(errors)
         check_keyboard(browser, html)
         print(result)
+        # A separate page is required because the portrait captures its own
+        # WebGL context at startup, independently of the body renderer.
+        fallback = browser.new_page(viewport={"width": 320, "height": 640})
+        fallback.add_init_script("""const get = HTMLCanvasElement.prototype.getContext;
+            HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+                return type.startsWith('webgl') ? null : get.call(this, type, ...args);
+            };
+            window.requestAnimationFrame = fn => window.tick = fn;
+        """)
+        fallback.goto(html.as_uri())
+        fallback.wait_for_function("typeof tick === 'function'", polling=100)
+        height = fallback.evaluate("""async () => {
+            tick(0); kohakuPick.click(); await openFit();
+            return poseSpan.span;
+        }""")
+        if abs(height - result["castHeights"]["kohaku"]) > 3:
+            raise RuntimeError(f"Canvas clipped Kohaku's hair ({height})")
         browser.close()
 
 

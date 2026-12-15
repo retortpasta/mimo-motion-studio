@@ -22,6 +22,7 @@ src/js/eyes.js
 src/js/hair.js
 src/js/face.js
 src/js/head-lab.js
+src/js/vtuber-rig.js
 src/js/characters.js
 src/js/boot.js
 src/js/aoi-player.js

@@ -2,6 +2,7 @@
 // texture coordinate systems, even at high zoom. No intermediate sheet raster.
 let detail, artHD,drawJoints;
 const blue=()=>s.mint&&s.avatar==='aoi';
+const amber=()=>s.mint&&s.avatar==='kohaku';
 function makeDetail(){
  const surface=document.createElement('canvas');
  const opts={alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:false,depth:false};
@@ -118,16 +119,38 @@ let textureMesh;
 function wearHD(shirt){
  if(blue())return AoiRig.clothes(shirt);
  const torso=sheetPoint;{
-  if(!shirt)return textureMesh(artHD.pants,[215,0,596,1536],20,56,(x,y)=>torso(217+(x-512)*.511,685+(y-10)*.513));
-  textureMesh(artHD.jacket,[50,36,926,1489],30,58,(x,y)=>torso(44+x*347/1024,226+y*510/1536))
+  const isK=amber();
+  const pants=isK&&artHD.kohakuPants?artHD.kohakuPants:artHD.pants;
+  const jacket=isK&&artHD.kohakuJacket?artHD.kohakuJacket:artHD.jacket;
+  if(!shirt){
+   const pW=isK?.468:.465,pTop=isK?645:655,pH=1464-pTop;
+   return textureMesh(pants,[215,10,596,1519],20,56,(x,y)=>torso(217+(x-512)*pW,pTop+(y-10)*pH/1519));
+  }
+  const jW=isK?.278:.302,jTop=isK?238:244,jH=isK?438:481;
+  textureMesh(jacket,[80,55,864,1453],30,58,(x,y)=>{
+   let wx=217+(x-512)*jW,wy=jTop+(y-55)*jH/1453;
+   const p=stance;
+   // Soft secondary bust bounce + breathing fullness + subtle hem sway
+   const cy=jTop+jH*.34,cx=Math.abs(wx-217);
+   const by=(wy-cy)/62,bx=(cx-38)/54,bustW=Math.exp(-(by*by+bx*bx));
+   wx+=((p.bustX||0)*.9+(wx-217)*(p.bustScale||0)*1.3+(p.yaw||0)*4.2)*bustW;
+   wy+=(p.bustY||0)*1.05*bustW;
+   const hemW=ease((wy-(jTop+jH*.72))/(jH*.28));
+   wx+=(p.skirtX||0)*.28*hemW;
+   return torso(wx,wy)
+  })
  }
 }
 function sleeveHD(side,state,map,fore){
  if(blue())return AoiRig.sleeve(side,state,map,fore);
+ const isK=amber();
+ const arm=isK&&artHD.kohakuArm?artHD.kohakuArm:artHD.arm;
  const sign=-side;
- // The same three joints drive the outer cloth and the separate palm.
- const axis=y=>y<516?89-5*(y-337)/179:84-35*Math.min(1,(y-516)/203);
- function pos(offset,y){return map(217+sign*(axis(y)-217+offset-3.5*bump(y,300,327,405,628)),y)}
+ // The same three joints drive the outer cloth and the separate palm, aligned to turnaround shoulders.
+ const sX=isK?108:103,sY=isK?324:334,eX=isK?96:92,eY=isK?512:518,wX=isK?53:55,wY=isK?737:720;
+ const topY=isK?305:316,spanY=wY-topY;
+ const axis=y=>y<eY?sX+(eX-sX)*(y-sY)/(eY-sY):eX+(wX-eX)*Math.min(1,(y-eY)/(wY-eY));
+ function pos(offset,y){return map(217+sign*(axis(y)-217+offset-2.5*bump(y,topY,sY,405,628)),y)}
  let spread=state.wavePalm||0;
  if(state.palmIndex>=0)spread=(state.palmIndex-10)/7;
  const roll=ease((spread-.04)/.79);
@@ -137,22 +160,24 @@ function sleeveHD(side,state,map,fore){
   textureMesh(artHD.open,[226,0,556,684],20,34,(x,y)=>{
    const t=(684-y)/684;
    const factor=(.97-.32*(1-opening))*(1-.34*(1-fan)*ease((t-.3)/.54));
-   return pos((488-x)*.148*factor,716+t*(110-4*(1-opening)))
+   return pos((488-x)*.136*factor,wY-1+t*(108-4*(1-opening)))
   })
  }else{
-  textureMesh(artHD.arm,[226,1716,242,456],14,28,(x,y)=>{
+  textureMesh(arm,[226,1716,242,456],14,28,(x,y)=>{
    const m=(y-1716)/456;
-   return pos((x-344)*.225*(1-roll*1.45*ease(m/.43)),715+116*m)
+   return pos((x-344)*.205*(1-roll*1.45*ease(m/.43)),wY-2+114*m)
   })
  }
  {
-  textureMesh(artHD.arm,fore?[155,747,413,969]:[155,0,413,1716],14,85,(x,y)=>{
+  const baseW=isK?.193:.197,growW=isK?.031:.032;
+  textureMesh(arm,fore?[155,747,413,969]:[155,0,413,1716],14,85,(x,y)=>{
    const t=y/1716;
-   return pos((x-361+17*ease(t/.53))*(.222+.073*ease((t-.12)/.30)),306+417*t)
+   return pos((x-361+12*ease(t/.53))*(baseW+growW*ease((t-.14)/.30)),topY+spanY*t)
   })
  }
 }
 function paintHD(bl,m,a){
+ if(isVTuber())return paintVTuber(bl,m,a);
  if(detail===undefined)detail=makeDetail();
  const gpu=detail&&detail.begin();
  textureMesh=gpu?detail.draw:drawStrips;drawJoints=[];if(!gpu)stripStart();

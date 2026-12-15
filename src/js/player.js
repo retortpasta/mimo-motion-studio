@@ -7,7 +7,7 @@ function paintPrint(bl,m,a,dt){
  const f=(focus?Math.min(W/(706+627*autoWide),(H-inset)/615):Math.min(W/1360,(H-inset)/1740))*s.zoom;
  c.translate(W*(.5+s.x)-217.5*f,focus?H*s.y+52*f:(H-inset)*.5+H*s.y-630*f);
  c.scale(f,f);
- if(neutralSheet&&!blue()){c.drawImage(sheetRig.master,0,0);return}
+ if(neutralSheet&&!specialCast()){c.drawImage(sheetRig.master,0,0);return}
  if(reviewStart===null){
   for(const state of armStates)sleevePose(state,dt);
   followStep(dt,a)
@@ -15,11 +15,12 @@ function paintPrint(bl,m,a,dt){
  stance=wholePose();
  c.translate(0,-96*B.flight);
  paintHD(bl,m,a);
+ paintedCast=s.avatar;
 
 }
 
 function frame(now){
-if(headLabDialog.open||helloDialog.open){last=now;requestAnimationFrame(frame);return}
+if(headLabDialog.open||helloDialog.open||(isVTuber()&&!vtCache[s.avatar])){last=now;requestAnimationFrame(frame);return}
 let dt=bound((now-last)/1000,0,(s.mint&&s.sheetModel!==false) ? .085 : .04);last=now
 if(reviewStart!==null){
  renderReview(paused?0:dt);requestAnimationFrame(frame);return
@@ -38,9 +39,16 @@ let j=Math.max(0,1-(t-start)/.85),q=Math.sin(j*Math.PI*2)*j
 trackInput(dt,perform);
 speed+=((Math.sin(t*2.4)*s.wind/50+u-w)*38-speed*7)*dt;w+=speed*dt
 let breath=Math.sin(t*2.15)*s.breath/100,bl=s.face===1||s.face===3?1:s.blink?Math.max(0,1-Math.abs(t%(1.4+240/s.blink)-1)*8):0,m=Math.max(s.open/100,[0,.5,.92,0][s.face])
-if(blue()&&s.face===0&&s.blink){
- const bt=t%(1.4+240/s.blink);
- bl=bump(bt,.903,.99,1.024,1.163)
+if(s.face===0&&s.blink){
+ const period=1.4+240/s.blink,bt=t%period;
+ if(blue())bl=bump(bt,.903,.99,1.024,1.163);
+ else if(s.mint){
+  // Natural asymmetric anime blink (quick close 75ms, soft hold, gentle slow open 165ms) + occasional double-blink.
+  const mainBlink=bump(bt,.88,.955,.985,1.15);
+  const cycle=Math.floor(t/period);
+  const dblBlink=(cycle%3===2)?bump(bt,1.22,1.29,1.31,1.44)*.92:0;
+  bl=Math.max(mainBlink,dblBlink);
+ }
 }
 if(perform&&s.face===0&&!ana){let z=autoClock%6
  if(z>1.5&&z<3.45||z>4.4&&z<5.25)m=Math.max(m,.13+.61*Math.abs(Math.sin(z*10.8)))}
