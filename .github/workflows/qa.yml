@@ -31,3 +31,4 @@ jobs:
           chrome="$(command -v google-chrome)"
           python3 tests/browser_palette.py --chromium "$chrome"
           python3 tests/browser_obs.py --chromium "$chrome"
+          python3 tests/browser_nagi.py --chromium "$chrome"

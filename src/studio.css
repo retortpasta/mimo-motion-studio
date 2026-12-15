@@ -356,3 +356,31 @@ aside #helloBtn:not([hidden]) + #headLabBtn {background:var(--wash);color:var(--
 @media (forced-colors:active) {
   html:not(.obs) :is(aside,footer) button.on {outline:2px solid Highlight;outline-offset:-3px}
 }
+
+#nagiOpen{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 6px}
+#nagiDialog{width:min(860px,96vw);max-height:92dvh;background:#f7f4fa;color:#271f36;padding:16px}
+.nagiTop,.nagiButtons{display:flex;align-items:center;gap:8px}
+.nagiTop{justify-content:space-between;margin-bottom:8px}
+.nagiTop h2{margin:0}
+.nagiTop button,.nagiButtons button,#nagiExport{width:auto;margin:0}
+.nagiWork{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(210px,.85fr);gap:14px}
+.nagiStage{position:relative;min-height:min(67dvh,640px);background:radial-gradient(ellipse at 50% 45%,#fff 20%,#e0daec 100%);border-radius:14px}
+#nagiCanvas{width:100%;height:100%;object-fit:contain;cursor:default}
+.nagiControls{min-width:0;padding:8px 2px 2px}
+.nagiControls label{margin:13px 0}
+.nagiControls input[type=range]{height:20px}
+.nagiButtons{flex-wrap:wrap}
+.nagiControls :is(button,summary){min-height:40px}
+.nagiControls summary{display:flex;align-items:center;cursor:pointer}
+.nagiControls summary:before{content:'▸';padding-right:7px}
+.nagiControls details[open] summary:before{content:'▾'}
+#nagiParts{list-style:none;padding:0;max-height:230px;overflow:auto}
+#nagiParts li{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#nagiParts li label{margin:4px 0}
+#nagiParts button{width:auto;padding:4px 8px;margin:2px 0}
+#nagiExport{margin-top:8px}
+#nagiStatus{margin-bottom:0}
+@media(max-width:580px){.nagiWork{grid-template-columns:minmax(0,1fr);gap:6px}.nagiStage{min-height:46dvh}#nagiDialog{padding:12px}}
+.nagiRef{margin:6px 0 13px}
+.nagiRef img{width:100%;height:auto;border-radius:8px}
+.nagiRef figcaption{font-size:11px}

@@ -25,4 +25,5 @@ src/js/head-lab.js
 src/js/characters.js
 src/js/boot.js
 src/js/aoi-player.js
+src/js/nagi.js
 src/js/start.js
