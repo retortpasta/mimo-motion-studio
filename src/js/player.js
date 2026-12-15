@@ -24,7 +24,12 @@ let dt=bound((now-last)/1000,0,(s.mint&&s.sheetModel!==false) ? .085 : .04);last
 if(reviewStart!==null){
  renderReview(paused?0:dt);requestAnimationFrame(frame);return
 }
-if(paused&&layers.hidden&&adjust.hidden&&cv.width===Math.round(cv.clientWidth*screenScale())){requestAnimationFrame(frame);return}if(paused)dt=0;{
+if(paused&&layers.hidden&&adjust.hidden&&!reviewDirty&&
+   cv.width===Math.round(cv.clientWidth*screenScale())&&cv.height===Math.round(cv.clientHeight*screenScale())){
+ requestAnimationFrame(frame);return
+}
+reviewDirty=false;
+if(paused)dt=0;{
 t+=dt;let perform=s.mint&&s.playDemo&&!feed
 if(perform)autoClock+=dt
 if(s.mint){for(let [i,b] of [...moves.children].entries()){b.classList.toggle('on',i+1===action&&t-start<[.85,1.14,1,2.55,1.68,1,1.6,1.36][i])}

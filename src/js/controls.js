@@ -32,7 +32,20 @@ function trackInput(dt,perform){
 }
 
 function say(a){msg.textContent=a;clearTimeout(timer);timer=setTimeout(()=>msg.textContent='',4500)}
-function range(obj,key,title,min=0,max=100){let l=document.createElement('label');l.textContent=title;let o=document.createElement('output'),r=document.createElement('input');r.type='range';r.min=min;r.max=max;r.value=o.value=obj[key];r.oninput=()=>{o.value=obj[key]=+r.value;if(reviewStart!==null){rewindMotion();reviewDirty=true}};l.append(o,r);return l}
+function refreshSetting(key){
+ reviewDirty=true;
+ if(reviewStart!==null){rewindMotion();return}
+ // Explicit mouth edits must be visible without advancing the frozen springs.
+ if(paused&&s.mint&&(key==='open'||key==='face')){
+  spr.lip={x:Math.max(s.open/100,[0,.5,.92,0][s.face]),v:0}
+ }
+}
+function range(obj,key,title,min=0,max=100){
+ const l=document.createElement('label'),o=document.createElement('output'),r=document.createElement('input');
+ l.textContent=title;r.type='range';r.min=min;r.max=max;r.value=o.value=obj[key];
+ r.oninput=()=>{o.value=obj[key]=+r.value;refreshSetting(key)};
+ l.append(o,r);return l
+}
 function tune(){if(paused)pause();motion.hidden=layers.hidden=true;adjust.hidden=false;la.classList.remove('on');mo.classList.remove('on');adj.classList.add('on');noRig.hidden=!!s.rig;rigUI()}
 function tab(b){if(b&&blue()){showArt();return}if(b)closeTouch();if(b&&reviewStart!==null){stopReview();leavePose()}if(b&&s.mint&&s.sheetModel!==false){s.sheetModel=false;neutralSheet=false;say('レイヤー編集は上半身モデルに切り替わります');ui()}adjust.hidden=true;adj.classList.remove('on');motion.hidden=b;layers.hidden=!b;la.classList.toggle('on',b);mo.classList.toggle('on',!b);if(b)rail()}
 function ui(){
@@ -55,7 +68,7 @@ autoBtn.className=s.playDemo?'on':'';autoBtn.textContent=s.playDemo?'Ⅱ 自動�
 breakBtn.className=split?'on':'';breakBtn.textContent=blue()?'素材を見る':split?'元に戻す':'分解表示'
 
 badge.textContent=(s.mint?(blue()?'Aoi':'Minto'):s.name.slice(0,32))+(paused?'  ・ 一時停止':'');pct.textContent=Math.round(s.zoom*100)+'%';follow.classList.toggle('on',s.track)
-faces.replaceChildren(...['ふつう','にっこり','びっくり','おやすみ'].map((n,j)=>{let b=document.createElement('button');b.textContent=['•‿•　','^‿^　','° o °　','– ‿ –　'][j]+n;b.className=s.face===j?'on':'';b.onclick=()=>{s.face=j;if(reviewStart!==null)rewindMotion();ui()};return b}))
+faces.replaceChildren(...['ふつう','にっこり','びっくり','おやすみ'].map((n,j)=>{let b=document.createElement('button');b.textContent=['•‿•　','^‿^　','° o °　','– ‿ –　'][j]+n;b.className=s.face===j?'on':'';b.onclick=()=>{s.face=j;refreshSetting('face');ui()};return b}))
 sliders.replaceChildren(...Object.keys(base).slice(0,5).map((k,i)=>s.mint&&k==='wind'?null:range(s,k,['呼吸','髪・揺れ','まばたき頻度','口の開き','首の傾き °'][i],i===4?-25:0,i===4?25:100)).filter(Boolean))
 swayTuning.replaceChildren(...(s.mint?[range(s,'wind','髪の揺れ'),range(s,'drape','服の揺れ'),range(s,'inertia','揺り返し')]:[]))
 torso.replaceChildren(...(s.mint?[range(s,'body','体重移動'),range(s,'shoulder','肩の動き')]:[]))
@@ -70,7 +83,7 @@ function reset(){s.bust=true;stopReview();leavePose();armExercise="";Object.assi
 function fit(){s.zoom=1;s.x=s.y=0;ui()}
 function scaleBy(a){s.zoom=Math.max(.2,Math.min(5,s.zoom+a));ui()}
 function pause(){
- if(paused&&reviewStart!==null&&reviewFrame===lastReviewFrame){cursorTime=0;rewindMotion()}
+ if(paused&&reviewStart!==null&&reviewCursor()===lastReviewFrame){cursorTime=0;rewindMotion()}
  paused=!paused;play.textContent=paused?'▶':'Ⅱ';
  play.setAttribute('aria-label',paused?'再生':'一時停止');ui()}
 let touchTest=false,restoreTouch=null;
@@ -103,11 +116,11 @@ for(let [i,label] of ['うなずく','イヤイヤ','ジャンプ','手を振る
 function act(a){
  stopReview();leavePose();armExercise='';if(a===3||a===4)s.bust=false;start=t;action=a;ui()
 }
-onkeydown=e=>{if(document.querySelector('dialog[open]')||/INPUT|SELECT/.test(e.target.tagName))return;if(s.mint&&!e.ctrlKey&&!e.metaKey&&!e.repeat&&codes.includes(e.key.toLowerCase()))act(1+codes.indexOf(e.key.toLowerCase()));if(['1','2','3','4'].includes(e.key)){s.face=+e.key-1;if(reviewStart!==null)rewindMotion();ui()}if(e.code==='Space'&&e.target.tagName!='BUTTON'){e.preventDefault();pause()}}
+onkeydown=e=>{if(document.querySelector('dialog[open]')||/INPUT|SELECT/.test(e.target.tagName))return;if(s.mint&&!e.ctrlKey&&!e.metaKey&&!e.repeat&&codes.includes(e.key.toLowerCase()))act(1+codes.indexOf(e.key.toLowerCase()));if(['1','2','3','4'].includes(e.key)){s.face=+e.key-1;refreshSetting('face');ui()}if(e.code==='Space'&&e.target.tagName!='BUTTON'){e.preventDefault();pause()}}
 // A canvas drag drives the rig through the moving base, without modifying the recorded reviews.
 let pullX=0,pullY=0,pointerIn=false;
-cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);if(touchTest){pointHere(e);return}drag=[e.clientX,e.clientY,s.x,s.y]}
-cv.onpointermove=e=>{if(touchTest){pointHere(e);return}pointerIn=true;if(drag){
+cv.onpointerdown=e=>{if(!e.isPrimary)return;cv.setPointerCapture(e.pointerId);if(touchTest){pointHere(e);return}drag=[e.clientX,e.clientY,s.x,s.y]}
+cv.onpointermove=e=>{if(!e.isPrimary)return;if(touchTest){pointHere(e);return}pointerIn=true;if(drag){
  reviewDirty=true;
  const nx=drag[2]+(e.clientX-drag[0])/cv.clientWidth;
  const ny=drag[3]+(e.clientY-drag[1])/cv.clientHeight;
@@ -118,9 +131,32 @@ cv.onpointermove=e=>{if(touchTest){pointHere(e);return}pointerIn=true;if(drag){
  }
  s.x=nx;s.y=ny
 }else{X=e.offsetX/cv.clientWidth*2-1;Y=e.offsetY/cv.clientHeight*2-1}}
-cv.onlostpointercapture=()=>drag=null;
+cv.onlostpointercapture=e=>{if(e.isPrimary)drag=null};
 function resetAim(){pointerIn=false;X=Y=0;aimPoint.hidden=true}
-cv.onpointerleave=resetAim;
-cv.onpointerup=cv.onpointercancel=e=>{if(touchTest&&e.pointerType!=='mouse')resetAim()};
-async function listen(){try{if(stream){stream.getTracks().forEach(a=>a.stop());stream=null;ana=null;ac?.close();mic.textContent='マイク OFF';mic.className='';return}
-stream=await navigator.mediaDevices.getUserMedia({audio:true});ac=new AudioContext();ana=ac.createAnalyser();ana.fftSize=512;ana.smoothingTimeConstant=.37;buf=new Uint8Array(512);ac.createMediaStreamSource(stream).connect(ana);mic.textContent='マイク ON';mic.className='on'}catch{if(stream)listen();say('マイクのアクセス許可を確認してください')}}
+cv.onpointerleave=e=>{if(e.isPrimary)resetAim()};
+cv.onpointerup=cv.onpointercancel=e=>{if(e.isPrimary&&touchTest&&e.pointerType!=='mouse')resetAim()};
+let micEpoch=0;
+function stopMic(){
+ micEpoch++;
+ stream?.getTracks().forEach(a=>a.stop());
+ stream=null;ana=null;buf=null;ac?.close();ac=null;
+ mic.textContent='マイク OFF';mic.className='';mic.disabled=false
+}
+async function listen(){
+ if(stream){stopMic();return}
+ const id=++micEpoch;
+ mic.disabled=true;mic.textContent='準備中…';
+ try{
+  const acquired=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(id!==micEpoch){acquired.getTracks().forEach(a=>a.stop());return}
+  stream=acquired;
+  stream.getAudioTracks()[0].onended=()=>{if(id===micEpoch)stopMic()};
+  ac=new AudioContext();ana=ac.createAnalyser();ana.fftSize=512;
+  ana.smoothingTimeConstant=.37;buf=new Uint8Array(512);
+  ac.createMediaStreamSource(stream).connect(ana);
+  mic.textContent='マイク ON';mic.className='on';mic.disabled=false
+ }catch{
+  if(id!==micEpoch)return;
+  stopMic();say('マイクのアクセス許可を確認してください')
+ }
+}

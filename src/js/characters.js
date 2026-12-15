@@ -17,7 +17,12 @@ function setView(near){
 function pickCast(key){
  if(touchTest)closeTouch();
  if(s.sheetModel===false||split||neutralSheet){leavePose();fit()}
- s.sheetModel=true;s.avatar=key;ui();
+ const changed=s.avatar!==key;
+ s.sheetModel=true;s.avatar=key;
+ // Arm springs and shoulder placement depend on the character. Preserve
+ // the playhead but rebuild its history with the selected rig.
+ if(changed&&reviewStart!==null)rewindMotion();
+ ui();
  if(paused&&reviewStart===null)pause()
 }
 function bindPose(){
@@ -89,7 +94,7 @@ function drawFit(){
   g.globalAlpha=amount;figure(g,latest?2:0,304,yTop,1006);g.globalAlpha=1
  }
  if(m<2){
-  const labels=m===0?['正面','側面','背面']:['v6.15','三面図','v6.22'];
+  const labels=m===0?['正面','側面','背面']:['v6.15','三面図','v6.23'];
   (m===0?[266,662,1063]:[270,638,1006]).forEach((x,i)=>point(labels[i],x,55,36,m===1&&i===2?'#2554ce':'#283451'))
  }
  if(fitGuides.checked)for(let [y,txt] of registration){

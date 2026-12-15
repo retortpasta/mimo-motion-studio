@@ -41,11 +41,13 @@ const AoiRig=(()=>{
    const outside=ease((dist-102)/178);
    const cap=bump(v,90,171,236,432)*Math.pow(outside,1.6);
    const upper=dist*coatScale(v);
-   const dx=upper+lift*cap*(1-7*ease((v-160)/168));
+   // Let the outer seam roll inward as the upper arm rises past the shoulder.
+   const soften=seam*lift*cap*(1-ease((v-172)/155));
+   const dx=upper+lift*cap*(1-7*ease((v-160)/168))-8.5*soften;
    const spread=ease((dist-55)/217);
    const bottom=spread*ease((v-836)/160);
    const ride=(.35+.65*spread)*lift*6.9*ease((v-430)/426);
-   const ty=coatY(v)+bottom*7.6-seam*cap*16-ride;
+   const ty=coatY(v)+bottom*7.6-seam*cap*16+10.1*soften-ride;
    return sheetPoint(x(dx,side),y(ty))
   })
  }
@@ -124,7 +126,8 @@ const AoiRig=(()=>{
    const reach=bound((root-v)/span),curl=reach*reach;
    const fan=2+4*ring+3*pinky-6.3*index-6*thumb;
    const center=269-63*ring-64*pinky+75*index;
-   const shaft=(center-f*556-fan*reach*10)*.062;
+   // Maintain finger thickness as the palm passes through its edge-on view.
+   const shaft=(center-f*556-fan*reach*10)*(.062+.020*(1-ease(amount/.42)));
    const line=shaft+3.36*ring+2.4*pinky-3.46*index+.32+3.25*reach-1.05*pinky*reach;
    // The little finger tucks behind the ring finger in profile. The
    // thumb passes behind the hand as it turns away from the viewer.

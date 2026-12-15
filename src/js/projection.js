@@ -93,6 +93,9 @@ const AoiProject=(()=>{
     const zClasp=115-.31*(d-306);
     const capX=X+S*(relief+clasp*(zClasp-relief));
     xx+=dome*(capX-xx);
+    // The two jewel pins below the crescent share its rigid support.
+    const pins=bump(d,211,306,424,506)*bump(y,471,525,634,731);
+    xx+=pins*(X+S*zClasp-xx);
     // Pitch changes the visible top of the hair, but the edge remains
     // tangent to the skull, even when a turn and a nod overlap.
     const edge=dome*ease((u-.44)/.50);

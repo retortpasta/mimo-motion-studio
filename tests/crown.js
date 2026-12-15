@@ -32,7 +32,11 @@
       .map((x,i)=>Math.abs(x-ref[i])))));
   }
   const width=f=>f(995,476).x-f(882,476).x;
-  let staticMax=0,labMax=0,helloMax=0;
+  function pinLength(f){
+    const a=f(955,628),b=f(1040,594);
+    return Math.hypot(b.x-a.x,b.y-a.y);
+  }
+  let staticMax=0,labMax=0,helloMax=0,pinMax=0;
   for(let degrees=-15;degrees<=15;degrees++) {
     const warp=face({...still,yaw:degrees/15});
     const delta=deviation(warp);
@@ -50,6 +54,9 @@
     const q=headSequence(i/25);
     const f=AoiPlanes.project({...q,yaw:q.yaw/15,nod:q.pitch/10},q.open,q.blink,false).face;
     labMax=Math.max(labMax,deviation(f));
+    const stretch=Math.abs(pinLength(f)/pinLength(base)-1);
+    if(!(stretch<.12))throw Error('Lower hairpin stretched at '+i+': '+stretch);
+    pinMax=Math.max(pinMax,stretch);
   }
   for(let i=0;i<AoiHello.count;i++) {
     const {rig,lip,blink}=AoiHello.pose(i).body;
@@ -58,5 +65,5 @@
   }
   if(!(labMax<3 && helloMax<3))
     throw Error('Crown distortion in motion: '+[labMax,helloMax]);
-  return {staticMax,labMax,helloMax};
+  return {staticMax,labMax,helloMax,pinMax};
 }

@@ -276,4 +276,9 @@ nav button{padding:10px 2px}#adjust label{margin:10px 0}footer button{padding:9p
  .ahWhere,#helloDialog .ahGo,#ahNotes{margin-top:5px}
  #helloDialog .ahSwitches,#ahSeek{margin:4px 0}
 }
-
+@media(max-height:510px) and (max-width:470px) and (orientation:landscape){
+ .ahContent{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:8px}
+}
+@media(max-width:318px){
+ #zoom{bottom:48px}
+}

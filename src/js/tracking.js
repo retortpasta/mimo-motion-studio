@@ -272,16 +272,19 @@ let calibration=0;
 function stopCam(){epoch++;stopSampling?.();stopSampling=null;clearBody();tracker5.hidden=true;feed?.getTracks().forEach(t=>t.stop());feed=null;video.srcObject=null;pose=rest=null;cam.textContent='カメラ OFF';cam.className='';zero.hidden=true;cam.disabled=false}
 async function camera(){
  if(feed){stopCam();return}
- stopReview();leavePose();ui();
+ const id=++epoch;stopReview();leavePose();ui();
  cam.disabled=true;cam.textContent='準備中…';trackStatus.textContent='両肩を探索中'
  try{
  await prepareFace()
- feed=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:480},height:{ideal:360},facingMode:'user'},audio:false})
- video.srcObject=feed;video.muted=true;video.playsInline=true;await video.play()
- cam.disabled=false;cam.className='on';zero.hidden=false;let id=++epoch
+ if(epoch!==id)return;
+ const acquired=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:480},height:{ideal:360},facingMode:'user'},audio:false})
+ if(epoch!==id){acquired.getTracks().forEach(t=>t.stop());return}
+ feed=acquired;
  feed.getVideoTracks()[0].onended=()=>{if(epoch===id)stopCam()}
+ video.srcObject=feed;video.muted=true;video.playsInline=true;await video.play()
+ if(epoch!==id)return;
+ cam.disabled=false;cam.className='on';zero.hidden=false
  cameraSettings.open=s.mint;tracker5.hidden=s.trackBody===false||!s.mint
  sampleLiveVideo(id)
- }catch(e){stopCam();say('カメラを開始できません。権限を確認してください '+e.message)}}
-addEventListener('pagehide',()=>{stopCam();stream?.getTracks().forEach(t=>t.stop())})
-
+ }catch(e){if(epoch!==id)return;stopCam();say('カメラを開始できません。権限を確認してください '+e.message)}}
+addEventListener('pagehide',()=>{stopCam();stopMic()})

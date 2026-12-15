@@ -15,7 +15,7 @@ def main():
         parser.error("Run python3 build.py first.")
     with sync_playwright() as pw:
         browser = pw.chromium.launch(
-            executable_path=args.chromium, args=["--enable-unsafe-swiftshader"]
+            executable_path=args.chromium, args=["--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"]
         )
         page = browser.new_page(viewport={"width": 390, "height": 844})
         errors = []
@@ -64,9 +64,22 @@ def main():
           if(detail.gl.getError()) throw Error('WebGL error');
           return {frames:count,loopDeltaDegrees:delta,shoeEdges:baseline};
         }""")
-        for name in ("head", "crown"):
+        for name in ("head", "crown", "arms", "fallback", "interactions"):
             test = Path(__file__).with_name(name + ".js").read_text(encoding="utf-8")
             result[name] = page.evaluate(test)
+        for height in (620, 844):
+            page.set_viewport_size({"width": 390, "height": height})
+            page.evaluate("""() => {
+              tick(240);
+              if (cv.height!==Math.round(cv.clientHeight*screenScale()) ||
+                  cv.width!==Math.round(cv.clientWidth*screenScale()))
+                throw Error('Canvas stretched on a height-only resize');
+            }""")
+        for name in ("playback", "devices"):
+            test = Path(__file__).with_name(name + ".js").read_text(encoding="utf-8")
+            result[name] = page.evaluate(test)
+        if result["playback"] or result["devices"] != 8:
+            raise RuntimeError(result)
         if errors:
             raise RuntimeError(errors)
         print(result)

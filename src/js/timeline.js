@@ -71,6 +71,8 @@ function playReview(close=false){
  quickReview.textContent='チェック終了';
  quickReview.classList.add('on')
 }
+// A rig reset invalidates reviewFrame until the next paint. The playhead stays put.
+function reviewCursor(){return Math.min(lastReviewFrame,Math.floor(cursorTime*reviewRate+1e-6))}
 function seekReview(target){
  if(reviewStart===null)return;
  if(!paused)pause();
@@ -102,7 +104,7 @@ function reviewStep(frameNo){
 }
 function renderReview(dt){
  cursorTime+=dt*reviewSpeed;
- const target=Math.min(lastReviewFrame,Math.floor(cursorTime*reviewRate+1e-6));
+ const target=reviewCursor();
  if(cursorTime>=(lastReviewFrame+1)/reviewRate&&!paused)pause();
  const r=screenScale();
  const width=Math.round(cv.clientWidth*r),height=Math.round(cv.clientHeight*r);

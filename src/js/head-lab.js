@@ -77,9 +77,11 @@ function renderHeadPair(canvas,q){
  }
 }
 
+let releaseLab=null;
 function openHeadLab(){if(!blue()||!artHD)return;
  const dialog=document.getElementById('headLabDialog');
  if(dialog.open)return;
+ releaseLab?.();
  const byId=name=>dialog.querySelector('#hl'+name);
  const canvas=byId('Canvas'),play=byId('Play'),seek=byId('Seek');
  const yaw=byId('Yaw'),pitch=byId('Pitch'),blink=byId('Blink');
@@ -149,7 +151,7 @@ function openHeadLab(){if(!blue()||!artHD)return;
  // Free dragging only. Integrate short, bounded impulses in model degrees
  // so a finger moving beyond the rotation limits cannot build up energy.
  const decay=.057;
- const still={bangs:0,mid:0,end:0,rear:0,back:0,fall:0,fan:0,slosh:0};
+ const still={eye:0,eyeV:0,bangs:0,mid:0,end:0,rear:0,back:0,fall:0,fan:0,slosh:0};
  function advanceHair(now){
   const h=hair;
   if(now-h.last>=680){hair=null;return still}
@@ -168,7 +170,7 @@ function openHeadLab(){if(!blue()||!artHD)return;
   }
   const {mid,end,rear,back,bangs,fall}=node;
   return {mid:mid.x,end:end.x,rear:rear.x,back:back.x,bangs:bangs.x,fall:fall.x,
-   fan:.23*Math.abs(end.x),slosh:.45*bangs.x}
+   fan:.23*Math.abs(end.x),slosh:.45*bangs.x,eye:h.eye*Math.exp(-(now-h.eyeStart)/80),eyeV:h.eyeV*Math.exp(-(now-h.eyeStart)/80)}
  }
  function drift(){
   hairFrame=null;
@@ -187,7 +189,7 @@ function openHeadLab(){if(!blue()||!artHD)return;
   if(!hair){
    const nodes={};
    for(const key of ['bangs','mid','end','rear','back','fall'])nodes[key]={x:strands[key]||0,v:0};
-   hair={nodes,time:now,last:now,turn:0,lift:0}
+   hair={nodes,time:now,last:now,turn:0,lift:0,eye:current.eye||0,eyeV:current.eyeV||0,eyeStart:now}
   }
   hair.turn=bound(hair.turn-dx*4.7/(15*decay),-14,14);
   hair.lift=bound(hair.lift-dy*2.6/(10*decay),-8,8);
@@ -214,7 +216,8 @@ function openHeadLab(){if(!blue()||!artHD)return;
  });
  for(const evt of ['pointerup','pointercancel','lostpointercapture'])on(canvas,evt,endDrag);
  for(const button of modes)on(button,'click',()=>{endDrag();setViewType(button.dataset.hlMode)});
- on(dialog,'close',()=>{takeControl();events.abort()});
+ releaseLab=()=>{takeControl();events.abort();releaseLab=null};
+ on(dialog,'close',()=>{if(!dialog.open)releaseLab?.()});
  on(byId('Close'),'click',()=>dialog.close());
  on(byId('Reset'),'click',()=>neutral(0));
  on(play,'click',()=>{

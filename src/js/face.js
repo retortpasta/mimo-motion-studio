@@ -7,7 +7,10 @@ const Aoi18=(()=>{
   const gy=bound((p.eyeV||0)*10-4.2*p.nod,-11,11);
   const spark=bound(-p.slosh*.37,-2.5,2.5);
   const vowel=p.vowel||'';
-  const key=[gx,gy,spark,blink*88,open*88,smile*80,Number(surprise),p.yaw*37,p.nod*31,p.end,p.bangs].map(x=>Math.round(x*2)).join(',')+JSON.stringify(vowel);
+  // Include both coordinates of the hair shadow. Scrubbing a pose must
+  // give the same pixels regardless of which expression preceded it.
+  const inputs=[gx,gy,spark,blink*88,open*88,smile*80,Number(surprise),p.yaw*37,p.nod*31,p.end,p.fall];
+  const key=(labDrawing||reviewStart!==null?inputs:inputs.map(x=>Math.round(x*2))).join(',')+'|'+JSON.stringify(vowel);
   if(key===layer.key)return layer.face;
   if(!layer.face){
    const z=layer.face=document.createElement('canvas');z.width=z.height=1254;z.stamp=1

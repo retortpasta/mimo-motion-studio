@@ -89,12 +89,26 @@ function stripStart(){
 }
 function drawStrips(img,[x,y,w,h],xc,yc,map){
  const g=stripPanel;
- for(let j=0;j<yc;j++){
-  const top=y+j/yc*h,dh=h/yc,a=map(x,top),b=map(x+w,top),p=map(x+w*.5,top+dh);
-  const dx=(p.x-(a.x+b.x)*.5)/dh,dy=(p.y-(a.y+b.y)*.5)/dh;
-  const length=dh+(j===yc-1?0:Math.min(8,1.85/Math.max(.1,Math.hypot(dx,dy))));
-  g.save();g.transform((b.x-a.x)/w,(b.y-a.y)/w,dx,dy,a.x,a.y);
-  g.drawImage(img,x,top,w,length,0,0,w,length);g.restore()
+ // Local affine transforms follow both the bends in a sleeve and finger gaps.
+ // Use small patches and overlap adjacent edges by one panel pixel.
+ const cols=xc===64?16:Math.max(3,Math.ceil(xc/5)),rows=xc===64?40:Math.ceil(yc*.66);
+ const dw=w/cols,dh=h/rows;
+ const row=t=>Array.from({length:cols+1},(_,i)=>map(x+dw*i,t));
+ let a=row(y);
+ for(let j=0;j<rows;j++){
+  const top=y+j*dh,b=row(top+dh);
+  for(let i=0;i<cols;i++){
+   const A=a[i],B=a[i+1],D=b[i],F=b[i+1];
+   const ux=(B.x-A.x+F.x-D.x)/(2*dw),uy=(B.y-A.y+F.y-D.y)/(2*dw);
+   const vx=(D.x-A.x+F.x-B.x)/(2*dh),vy=(D.y-A.y+F.y-B.y)/(2*dh);
+   const padX=Math.min(dw*.45,.8/Math.max(.01,Math.hypot(ux,uy)));
+   const padY=Math.min(dh*.45,.8/Math.max(.01,Math.hypot(vx,vy)));
+   const l=i?padX:0,t=j?padY:0;
+   const rw=dw+l+(i===cols-1?0:padX),rh=dh+t+(j===rows-1?0:padY);
+   g.save();g.transform(ux,uy,vx,vy,(A.x+B.x+D.x+F.x)/4,(A.y+B.y+D.y+F.y)/4);
+   g.drawImage(img,x+i*dw-l,top-t,rw,rh,-dw*.5-l,-dh*.5-t,rw,rh);g.restore()
+  }
+  a=b
  }
 }
 function stripFinish(){
