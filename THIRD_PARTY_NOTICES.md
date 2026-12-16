@@ -9,7 +9,7 @@
 | 身体の検出 | Google [MoveNet SinglePose Lightning v4](https://tfhub.dev/google/movenet/singlepose/lightning/4) の TensorFlow.js 変換版。モデル JSON に生成元と変換情報があります。[Apache License 2.0](notices/Apache-2.0.txt) |
 | 音声 | [音声の出典と加工](notices/voice.md) に記載した HTS Voice “Mei” を使用。再生用の合成音声を収録しています。[CC BY 3.0](notices/CC-BY-3.0.txt) |
 | ナギの原画と表情・振り向き参考 | Google Gemini の画像生成を使用。原画と差分を分割・位置合わせして収録しています。 |
-| コハク、ルナリア、モモカ、ツバキ、ネオン | 生成画像をもとに構成しています。ルナリア、モモカ、ツバキ、ネオンは三面図からパーツを抽出し、位置と形状を調整しています。 |
+| コハク、ルナリア、モモカ、ツバキ、ネオン | 生成画像をもとに構成しています。ルナリア、モモカ、ツバキ、ネオンは三面図からパーツを抽出し、位置と形状を調整しています。4 名の虹彩は Google の Nano Banana で別途生成した素材（`assets/irises.jpg`）を使用しています。 |
 | サンプル画像 | アオイ、ミントの画像とパーツはプロジェクト制作時の生成画像をもとに構成しています。 |
 
 ## 開発時の参考資料

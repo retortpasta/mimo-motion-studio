@@ -15,9 +15,15 @@ function vtuberMeta(id){
  return vtMetas[id]||null;
 }
 
-// Remove the printed eyes once, preserving the alpha of the face at the temples.
-// The iris, sclera and lashes then share one aperture at every blink position.
-function buildVTuberFaceKit(faceImg,f){
+const irisCenters={lunaria:[283,273],momoka:[741,273],tsubaki:[283,751],neon:[741,751]};
+let irisSheet;
+function loadIrises(){
+ if(!irisSheet)irisSheet=decode($('vtIrises').textContent).catch(err=>{irisSheet=null;throw err});
+ return irisSheet
+}
+
+// Remove the printed eyes once without changing alpha at the temples.
+function buildVTuberFaceKit(faceImg,f,atlas,id){
  const canvas=()=>{const q=document.createElement('canvas');q.width=q.height=1024;return q};
  const socket=canvas(),g=socket.getContext('2d');
  g.drawImage(faceImg,0,0);
@@ -31,49 +37,58 @@ function buildVTuberFaceKit(faceImg,f){
   g.fillStyle=skin;g.fillRect(-1,-1,2,2);g.restore()
  }
  const live=canvas();live.stamp=1;
- return {faceImg,socket,live,lastKey:''}
+ return {id,atlas,center:irisCenters[id],socket,live,lastKey:''}
 }
 
-function drawVTuberEye(g,img,e,side,lash,blink,joy,surprised,gx,gy,gleam,pulse){
- // Local x points toward the temple. Both curves meet at the same corners,
- // and converge to exactly the same cubic when the eye is shut.
+function drawVTuberEye(g,kit,e,side,lash,blink,joy,surprised,gx,gy,pulse){
+ // Local x points toward the temple. Both lids meet on a curved lash line.
+ // Moving the upper lid over a full-sized iris keeps the pupil round.
  const open=1-blink,rx=e.rx*.94,ry=e.ry;
- const flat=blink*(.33-.24*joy),arch=blink*(.26-.82*joy);
- const inner=flat+.07*open,outer=flat-.08*open;
- const upper=flat+arch-open*(surprised?1.14:.98);
- const lower=flat+arch+open*(.99-.4*joy);
+ const tilt={momoka:-.13,lunaria:0,tsubaki:.10,neon:.04}[kit.id];
+ const inner=.10+.065*blink,outer=(.04-tilt)*open+.145*blink;
+ const seam=.68-1.26*joy-.48*open*(1-joy);
+ const upper=blink*seam-open*(surprised?1.13:.88);
+ const lower=blink*seam+open*(.90-.38*joy);
+ const u=upper+.08*open,v=upper-.14*open;
  g.save();g.translate(e.cx,e.cy);g.scale(side*rx,ry);
  const lid=new Path2D();
- lid.moveTo(-1,inner);lid.bezierCurveTo(-.62,upper,.55,upper-.15*open,1,outer);
+ lid.moveTo(-1,inner);lid.bezierCurveTo(-.59,u,.53,v,1,outer);
  const aperture=new Path2D(lid);
- aperture.bezierCurveTo(.55,lower-.15*open,-.62,lower,-1,inner);
+ aperture.bezierCurveTo(.53,lower+.08*open,-.59,lower,-1,inner);
  aperture.closePath();
  if(open>0){
   g.save();g.clip(aperture);
-  g.fillStyle='#fffafc';g.fillRect(-1,-1.3,2,2.6);
+  g.fillStyle='#fffafb';g.fillRect(-1,-1.3,2,2.6);
   g.save();
-  g.translate(side*gx*.013,gy*.018);
-  g.scale(side*(surprised?.85:1)*pulse, (surprised?.85:1)*pulse);
-  const r=e.irisR*.87,ix=e.irisR/rx,iy=Math.min(1.03,e.irisR/ry*1.09);
-  g.beginPath();g.ellipse(0,0,ix,iy,0,0,Math.PI*2);g.clip();
-  g.drawImage(img,e.cx-r,e.cy-r,r*2,r*2,-ix,-iy,2*ix,2*iy);
-  g.strokeStyle=lash;g.globalAlpha=.67;g.lineWidth=.095;g.stroke();
-  g.globalAlpha=.88;g.fillStyle='white';g.beginPath();
-  g.arc(-ix*.31+gleam/rx,-iy*.27+gleam*.4/ry,.10,0,Math.PI*2);g.fill();
+  // The sheet shares one light direction. Mirror placement, never catchlights.
+  g.translate(side*gx*.010-.055,gy*.012-.01);
+  const factor=(surprised?.88:1)*pulse;
+  const ix=bound(e.irisR/rx,.62,.69)*factor,iy=bound(e.irisR/ry,.82,.91)*factor;
+  g.scale(side*ix,iy);
+  const [x,y]=kit.center;
+  g.beginPath();g.arc(0,0,1,0,Math.PI*2);g.clip();
+  g.drawImage(kit.atlas,x-155,y-168,310,336,-1,-1,2,2);
   g.restore();
-  const shade=g.createLinearGradient(0,.75*upper,0,.75*upper+.6*open);
-  shade.addColorStop(0,'#27183060');shade.addColorStop(1,'#27183000');
+  const shade=g.createLinearGradient(0,.72*upper,0,.72*upper+.72*open);
+  shade.addColorStop(0,'#321f4344');shade.addColorStop(1,'#48204000');
   g.fillStyle=shade;g.fillRect(-1,-1.3,2,2.6);
+  g.globalAlpha=ease((blink-.52)/.44);g.fillStyle=lash;g.fill(aperture);
   g.restore();
-  g.strokeStyle=lash;g.globalAlpha=.42*open;g.lineWidth=.047;g.stroke(aperture);
-  g.translate(0,-.26);g.globalAlpha=.23*open;g.stroke(lid);g.translate(0,.26)
+  g.strokeStyle=lash;g.globalAlpha=.33*open;g.lineWidth=.041;g.stroke(aperture);
+  g.save();g.translate(0,-.31);g.globalAlpha=.18*open;g.stroke(lid);g.restore();
  }
  const wing=new Path2D(lid);
- wing.quadraticCurveTo(1+.14*open,outer-.08*open,1+.20*open,outer-.39*open);
- wing.lineTo(1+.014*open,outer-.22*open);
- wing.bezierCurveTo(.54,upper-.31*open-.17,-.62,upper-.23,-1,inner);
+ wing.quadraticCurveTo(1.13,outer-.045,1.20,outer-.18-.18*open);
+ wing.quadraticCurveTo(1.08,outer-.135,.96,outer-.115-.13*open);
+ wing.bezierCurveTo(.53,v-.32-.10*open,-.59,u-.09,-1,inner);
  g.globalAlpha=1;g.fillStyle=lash;g.fill(wing);
- g.strokeStyle=lash;g.lineWidth=.05;g.lineCap='round';g.stroke(lid);
+ g.strokeStyle=lash;g.lineWidth=.044+.046*blink;g.lineCap='round';g.stroke(lid);
+ // Use a point on the upper cubic at t=.90 so the lash never detaches.
+ const root=.001*inner+.027*u+.243*v+.729*outer;
+ g.beginPath();g.moveTo(.84,root-.025);
+ g.quadraticCurveTo(.99,root-.12,.97,root-.27-.18*open);
+ g.quadraticCurveTo(.89,root-.17,.72,root-.15);
+ g.fill();
  g.restore()
 }
 
@@ -101,9 +116,8 @@ function vtVowelPose(vowel,surprised){
 function renderVTuberFace(kit,f,bl,m,p,smile,surprised){
  const gx=bound(p.eye*16-p.yaw*2.4+(p.slosh||0)*.28+(p.eyeJiggleX||0)*1.3,-20,20);
  const gy=bound((p.eyeV||0)*8-3.2*p.nod+(p.eyeJiggleY||0),-11,11);
- const gleam=bound(-(p.eyeJiggleX||0)*.42-(p.slosh||0)*.18,-3.5,3.5);
  const vowel=p.vowel||'';
- const inputs=[gx,gy,gleam,bl,m,smile,Number(surprised),p.breath];
+ const inputs=[gx,gy,bl,m,smile,Number(surprised),p.breath];
  const key=inputs.join(',')+'|'+JSON.stringify(vowel);
  if(key===kit.lastKey)return kit.live;
  kit.lastKey=key;
@@ -112,7 +126,7 @@ function renderVTuberFace(kit,f,bl,m,p,smile,surprised){
  g.drawImage(kit.socket,0,0);
 
  // Continuous multi-stage eyelids (full open -> soft half-lid -> drowsy -> closed / smile crescent).
- const squeeze=bound(bl*1.04);
+ const squeeze=ease(bl/.92);
  const joy=bound(smile);
  const breathPulse=1+.018*(p.breath||0);
  const skinCol=f.skinColor||'#fce5db';
@@ -120,7 +134,7 @@ function renderVTuberFace(kit,f,bl,m,p,smile,surprised){
  const blushCol=f.blushColor||'#f2819b';
 
  for(const [side,e] of [[-1,f.leftEye],[1,f.rightEye]]){
-  drawVTuberEye(g,kit.faceImg,e,side,lashCol,squeeze,joy,surprised,gx,gy,gleam,breathPulse);
+  drawVTuberEye(g,kit,e,side,lashCol,squeeze,joy,surprised,gx,gy,breathPulse);
 
   // 3. Soft cheek blush + gentle lower-lid glow on smile & speaking
   const blushAlpha=.06+.20*joy+.05*m;
@@ -249,15 +263,16 @@ async function ensureVTuber(id){
  if(vtLoading[id])return vtLoading[id];
  const meta=vtuberMeta(id);
  if(!meta)return null;
- const parts=['turnaround','body','arm','face','front','back'];
+ const parts=['turnaround','body','arm','face','front','back','irises'];
  vtLoading[id]=Promise.all(parts.map(k=>{
+  if(k==='irises')return loadIrises();
   const el=$('vtImg_'+id+'_'+k);
   return el?decode(el.textContent):Promise.resolve(null);
- })).then(([turnaround,body,arm,face,front,back])=>{
+ })).then(([turnaround,body,arm,face,front,back,atlas])=>{
   if(id==='tsubaki'||id==='lunaria')({back,front}=longHairLayers(id,turnaround,front));
   if(!turnaround||!body||!arm||!face||!front||!back)return null;
   if(id==='neon')front=neonFringe(front);
-  const kit=buildVTuberFaceKit(face,meta.face);
+  const kit=buildVTuberFaceKit(face,meta.face,atlas,id);
   // Register the reference landmarks to the chin and the soles in model space.
   const {guides,h}=meta.turnaroundFront;
   const chin=guides[0][0];
@@ -364,7 +379,7 @@ function paintVTuber(bl,m,a){
  const {meta,body,front,back,kit,anatomy}=pack;
  const p=stance;
  const h=meta.head,bb=meta.bodyBox;
- const smile=s.face===1?1:bound(p.joy??(B.smile?1:0)),surprised=s.face===2;
+ const smile=s.face===1?1:bound(p.joy??B.eyeJoy??(B.smile?1:0)),surprised=s.face===2;
  const liveFace=renderVTuberFace(kit,meta.face,bl,m,p,smile,surprised);
 
  if(detail===undefined)detail=makeDetail();

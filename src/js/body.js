@@ -56,6 +56,7 @@ function stepBody(dt,perform,m,bl){
  B.inputAngle=spring('inputAngle',tracked?.right.angle||0,14)
  B.wave=unfold*spring('wave',sin(waveTime*9.8)*wave,15,.7)
  B.wrist=unfold*spring('wrist',sin(waveTime*9.8-1.2)*wave,19,.69)
+ B.eyeJoy=ease(laugh/.76)
  B.smile=laugh>.25
  B.blink=bound(Math.max(bl,bow*1.3,laugh*1.35))
  B.lip=bound(spring('lip',Math.max(m*(1-bow),bounce*.69),34,.85))

@@ -12,6 +12,26 @@
   const p=parts.get(id);
   g.drawImage(atlas,p.sx,p.sy,p.w,p.h,p.x+dx,p.y+dy,p.w/root.scale,p.h/root.scale);
  }
+ // Keep the painted eye at its original size as the upper lash travels
+ // down. The static poses and layer exports still use the complete sprites.
+ function eye(side,b){
+  if(!b){layer('eye'+side);return}
+  if(b===1){layer('blink'+side);return}
+  const x=side==='L'?273:311;
+  const top=135+6*b,low=147-6*b;
+  // The atlas crops include skin. Reveal only the almond-shaped aperture,
+  // so the crop's rectangular lower edge never moves across the cheek.
+  g.save();
+  g.beginPath();g.moveTo(x-11,139);
+  g.bezierCurveTo(x-5,top,x+5,top,x+11,139);
+  g.bezierCurveTo(x+5,low,x-5,low,x-11,139);
+  g.clip();layer('eye'+side);g.restore();
+  g.save();
+  g.beginPath();g.moveTo(x-14,130);g.lineTo(x+14,130);
+  g.lineTo(x+14,140);
+  g.bezierCurveTo(x+5,top+1.6,x-5,top+1.6,x-14,140);
+  g.closePath();g.clip();layer('blink'+side,0,(b-1)*4.5);g.restore()
+ }
  function arm(side,amount){
   const isL=side==='L',sign=isL?1:-1;
   hinge(isL?235:351,220,amount*sign,()=>{
@@ -47,7 +67,7 @@
     // A small projection change, not a generated frame or a skeletal profile.
     g.translate(292,0);g.scale(1-Math.abs(turn)*.002,1);g.translate(-292,0);
     layer('backHair');layer('face');layer('fringe');
-    if(closed){layer('blinkL');layer('blinkR')}else{layer('eyeL');layer('eyeR')}
+    eye('L',Number(closed));eye('R',Number(closed))
     layer(lip||'mouth');
    });g.restore();
   }
@@ -60,7 +80,7 @@
  function frame(t){
   if(!dlg.open){pauseDemo();return}
   if(start===null)start=t;
-  const s=(t-start)/1000%5.8, blinkNow=(s>.8&&s<.94)||(s>4.4&&s<4.55);
+  const s=(t-start)/1000%5.8, blinkNow=Math.max(bump(s,.78,.86,.91,1.05),bump(s,4.38,4.46,4.51,4.65));
   const turn=Math.sin(s*Math.PI*2/5.8)*13;
   const tWave=Math.max(0,Math.sin(Math.PI*(s-1)/2.8));
   const hand=s>1&&s<3.8?tWave*(.74+.23*Math.sin((s-1)*11)):0;

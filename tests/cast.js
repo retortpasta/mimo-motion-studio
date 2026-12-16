@@ -70,6 +70,30 @@ async () => {
   seekReview(0);seekReview(443);
   check(cv.toDataURL()===landing,'non-repeatable landing');
   playReview(true);seekReview(18);
+  // Follow the actual sprites through a blink. Measure both axes at the
+  // draw call: the visible area can shrink, but not the texture itself.
+  const proto=CanvasRenderingContext2D.prototype,originalDraw=proto.drawImage;
+  const sizes=[];
+  try{
+   proto.drawImage=function(img,...args){
+    if(pack?img===pack.kit.atlas:args.length===4&&args[2]===90&&args[3]===89){
+     const t=this.getTransform();
+     sizes.push([Math.hypot(t.a,t.b)*args.at(-2),Math.hypot(t.c,t.d)*args.at(-1)])
+    }
+    return originalDraw.call(this,img,...args)
+   };
+   let reference;
+   for(const amount of [0,.18,.35,.5,.68,.82,1,.72,.45,.2,0]){
+    sizes.length=0;
+    if(pack)pack.kit.lastKey='';
+    paintHD(amount,0,0);
+    check(sizes.length===(amount===1?0:2),'iris count at '+amount);
+    if(!reference)reference=sizes[0];
+    for(const size of sizes){
+     check(size.every((v,k)=>Math.abs(v-reference[k])<1e-5),'iris squeezed at '+amount)
+    }
+   }
+  }finally{proto.drawImage=originalDraw}
   if(pack){
    // Check both triangles of each forehead panel with combined pitch and yaw.
    const {kit,meta,front}=pack;
@@ -103,7 +127,7 @@ async () => {
    // monotonically. A closed lid must leave only a single dark stroke.
    const eye=meta.face.leftEye;
    let last=Infinity;
-   for(const amount of [0,.25,.5,.75,1]){
+   for(const amount of [0,.125,.25,.375,.5,.625,.75,.875,1]){
     const face=renderVTuberFace(kit,meta.face,amount,0,{eye:0,yaw:0,nod:0},0,false);
     const col=face.getContext('2d').getImageData(eye.cx,eye.cy-eye.ry,1,2*eye.ry).data;
     let dark=0,runs=0,ink=false;

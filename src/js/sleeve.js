@@ -252,7 +252,7 @@ function renderMinto(bl,m,a,dt){
  if(id==='upperSleeve')continue;
  if(jointed&&id==='body'&&!split)renderSleeves('upper');
  if(!p.show)continue
- let close=bl>.84,smiling=s.face===1||B.smile
+ let close=bl>=.92,smiling=s.face===1||B.smile
  if((k==='smile'&&!(close&&smiling))||(k==='closed'&&!(close&&!smiling))||(['sclera','iris','lashes'].includes(k)&&close)||(id==='mouth'&&m>.115)||(id==='open'&&m<=.115))continue
  let im=images.get(p.url)
  c.save();c.globalAlpha=p.alpha/100;c.translate(p.dx,p.dy)
@@ -286,13 +286,11 @@ function renderMinto(bl,m,a,dt){
  }else{
  c.translate(u*(id==='mouth'||id==='open'?18:24),v*17-shift*.48)
  if(k==='brow'){c.translate(0,-(s.face===2?19:bl*5)-shift*.40-8*m+side*B.tilt*25);pivot(561+side*122,472,side*(.045*m+.055*bl))}
- if(['iris','sclera','lashes'].includes(k)){
- pivot(561,570,0,1,(1-bl*.96)*(s.face===2?1.1:1))
- if(k==='iris'){
- c.save();if(side===1){c.translate(1125,0);c.scale(-1,1)}
- c.clip(new Path2D('M360 549 Q435 500 501 577 Q495 608 456 605 Q382 624 360 549Z'))
- if(side===1){c.scale(-1,1);c.translate(-1125,0)}
- c.translate(12*u,8*v);c.drawImage(im,p.x,p.y);c.restore();c.restore();continue}
+ if(['iris','sclera','lashes','closed','smile'].includes(k)&&!split){
+  portraitEye(c,k,side,bl,s.face===1?1:B.eyeJoy||0,s.face===2,()=>{
+   c.drawImage(im,p.x+12*u,p.y+8*v,p.width,p.height)
+  });
+  c.restore();continue
  }
  if(id==='open')pivot(564,736,0,s.face===2?.68:1,.24+m*.91)
  }

@@ -22,6 +22,30 @@ with sync_playwright() as pw:
         canvas=page.locator('#nagiCanvas')
         data=lambda: canvas.evaluate('(e)=>e.toDataURL()')
         base=data()
+        # A partial blink reveals the open eye below the moving lash.
+        # Freeze the demo clock to cover closing and reopening in both blinks.
+        page.evaluate("""() => {
+            const raf=window.requestAnimationFrame, g=nagiCanvas.getContext('2d');
+            const draw=g.drawImage, parts=JSON.parse(nagiData.textContent).parts;
+            let tick, visible;
+            window.requestAnimationFrame=fn=>{tick=fn;return -1};
+            g.drawImage=function(im,x,y,...args){
+                visible.add(parts.find(p=>p.sx===x&&p.sy===y)?.id);
+                return draw.call(this,im,x,y,...args)
+            };
+            try{
+                nagiPlay.click();
+                for(const [time,eye,lid] of [[0,true,false],[820,true,true],[880,false,true],
+                     [980,true,true],[1080,true,false],[4420,true,true],[4490,false,true],
+                     [4550,true,true],[4690,true,false]]){
+                    visible=new Set();tick(time);
+                    for(const s of ['L','R']){
+                        if(visible.has('eye'+s)!==eye||visible.has('blink'+s)!==lid)
+                            throw Error('Nagi eyelids at '+time)
+                    }
+                }
+            }finally{window.requestAnimationFrame=raf;g.drawImage=draw;nagiReset.click()}
+        }""")
         for angle in (-15,15):
             page.locator('#nagiYaw').evaluate('(e,value)=>{e.value=value;e.dispatchEvent(new Event("input"))}',angle)
             assert page.locator('#nagiAngle').text_content()==f'{angle}°'

@@ -1,6 +1,67 @@
 // Re-use Minto's separate face parts at the scale of the character sheet.
 // The crown is pinned. The two sides and the back share boundary vertices.
 let portrait=null,kohakuPortrait=null;
+// Local coordinates follow the left eye in the Mint & Kohaku portraits.
+// Deform the eyelids, never the iris. Both lids share their endpoints and
+// converge on one curve, so a half-blink cannot show two sets of lashes.
+function portraitEye(g,kind,side,blink,smile,surprised,draw){
+ const b=ease(blink/.92),open=1-b;
+ const seam=594-75*smile-31*open*(1-smile);
+ const outer=559+(2+14*smile)*b,inner=572+(-5+6*smile)*b;
+ const a=(surprised?512:520)*open+seam*b,d=(surprised?516:524)*open+seam*b;
+ const lowA=621*open+seam*b,lowD=626*open+seam*b;
+ const top=new Path2D();top.moveTo(360,outer);top.bezierCurveTo(395,a,452,d,501,inner);
+ const gap=new Path2D(top);gap.bezierCurveTo(452,lowD,395,lowA,360,outer);gap.closePath();
+ g.save();
+ if(side>0){g.translate(1125,0);g.scale(-1,1)}
+ if(kind==='iris'||kind==='sclera'){
+  if(open>0){
+   g.clip(gap);
+   if(kind==='iris'){
+    if(side>0){g.translate(1125,0);g.scale(-1,1)}
+    draw();
+    g.globalAlpha*=ease((b-.48)/.48);g.fillStyle='#32172a';g.fillRect(305,490,520,150)
+   }else{
+    const shade=g.createLinearGradient(0,(a+d)*.38+(outer+inner)*.12,0,604);
+    shade.addColorStop(0,'#bcafc5');shade.addColorStop(.63,'#f3edf7');shade.addColorStop(1,'#fffafb');
+    g.fillStyle=shade;g.fillRect(350,495,160,135)
+   }
+  }
+ }else{
+  const wing=new Path2D(top);
+  wing.bezierCurveTo(452,d-6-4*open,395,a-10-19*open,356,outer-12-10*open);
+  wing.quadraticCurveTo(342,outer-9-6*open,339-27*open,outer-19-9*open);
+  wing.quadraticCurveTo(345,outer-3,360,outer+3);
+  wing.closePath();
+  const ink=g.createLinearGradient(359,0,500,0);
+  ink.addColorStop(0,'#220f22');ink.addColorStop(.35,'#2d1126');ink.addColorStop(.55,'#583249');ink.addColorStop(1,'#32172a');
+  g.fillStyle=ink;g.fill(wing);g.strokeStyle='#32172a';g.lineWidth=1.6+2*b;g.stroke(top);
+  // Base each tuft on the moving lash rather than a second lid image.
+  for(const t of [.06,.18,.31]){
+   const r=1-t,x=360*r**3+3*395*t*r*r+3*452*t*t*r+501*t**3;
+   const y=outer*r**3+3*a*t*r*r+3*d*t*t*r+inner*t**3;
+   const h=(1.14-t)*open;
+   g.beginPath();g.moveTo(x-3,y-4);
+   g.quadraticCurveTo(x-6,y-9,x-9-13*h,y-10-37*h);
+   g.quadraticCurveTo(x-5,y-9-9*h,x+13,y-5);g.fill()
+  }
+  if(open>0){
+   g.globalAlpha*=open;
+   g.strokeStyle='#803d48';g.lineWidth=2.5;
+   g.beginPath();g.moveTo(360,outer);g.bezierCurveTo(395,lowA,452,lowD,501,inner);g.stroke();
+   g.fillStyle='#642338';
+   for(const t of [.14,.28,.42]){
+    const r=1-t,x=360*r**3+3*395*t*r*r+3*452*t*t*r+501*t**3;
+    const y=outer*r**3+3*lowA*t*r*r+3*lowD*t*t*r+inner*t**3;
+    g.beginPath();g.moveTo(x-4,y-3);g.quadraticCurveTo(x-4,y,x-10,y+5);
+    g.lineTo(x+4,y+2);g.fill()
+   }
+   g.translate(0,-31);g.globalAlpha*=.55;g.lineWidth=2;g.stroke(top)
+  }
+ }
+ g.restore()
+}
+
 function preparePortrait(overrides=null){
  const parts=Object.fromEntries(s.list.map(o=>[o.id,o]));
  if(!['front','back','skin','iris_L','iris_R','mouth','open'].every(k=>parts[k]&&images.has(parts[k].url)))return null;
@@ -15,12 +76,10 @@ function preparePortrait(overrides=null){
  }
  const front=bangs.getContext('2d');draw(front,'front');draw(front,'star');
  const rear=panel(1122,934);draw(rear.getContext('2d'),'back');
- const maskL=new Path2D('M357 545 Q435 495 503 576 Q498 610 455 610 Q381 625 357 545Z');
- const maskR=new Path2D();maskR.addPath(maskL,new DOMMatrix([-1,0,0,1,1125,0]));
  function faceParts(bl,m,p){
   const g=ink;g.setTransform(1,0,0,1,-225,-208);g.clearRect(225,208,672,688);
   draw(g,'skin');
-  const smile=s.face===1||B.smile;
+  const smile=s.face===1?1:bound(p.joy??B.eyeJoy??(B.smile?1:0));
   const surprised=s.face===2;
   for(const side of [-1,1]){
    const k=side>0?'_R':'_L';
@@ -29,19 +88,16 @@ function preparePortrait(overrides=null){
    g.save();g.translate(center,565);g.rotate(side*(.034*B.bow-.026*m)+.031*p.yaw);g.translate(-center,-565);
    draw(g,'brow'+k,2*p.yaw,(surprised?-20:0)+5*squeeze-5*m+side*p.roll*19+2*p.nod);
    g.restore();
-   const closed=ease((squeeze-.73)/.19);
-   if(closed<1){
-    g.save();g.globalAlpha=1-closed;g.translate(0,571+8*squeeze-(smile?4:0));g.scale(1,(1-.92*squeeze)*(surprised?1.09:1));g.translate(0,-571);
-    draw(g,'sclera'+k);
-    g.save();g.clip(side<0?maskL:maskR);
-    draw(g,'iris'+k,18*p.eye+(p.slosh||0)*.42+(p.eyeJiggleX||0)*1.2,bound(9*p.nod+(p.eyeV||v)*8+(p.eyeJiggleY||0),-13,13));g.restore();
-    draw(g,'lashes'+k);
-    g.restore();
-    if(closed>0){
-     g.save();g.globalAlpha=closed;
-     draw(g,(smile?'smile':'closed')+k);g.restore();
-    }
-   }else draw(g,(smile?'smile':'closed')+k);
+   for(const kind of ['sclera','iris',bl>=.92?(smile>.5?'smile':'closed'):'lashes']){
+    const part=parts[kind+k];if(!part?.show)continue;
+    g.save();
+    if(kind!=='iris'){g.globalAlpha=part.alpha/100;g.translate(part.dx,part.dy)}
+    portraitEye(g,kind,side,bl,smile,surprised,()=>{
+     draw(g,'iris'+k,18*p.eye+(p.slosh||0)*.42+(p.eyeJiggleX||0)*1.2,
+       bound(9*p.nod+(p.eyeV??v)*8+(p.eyeJiggleY||0),-13,13))
+    });
+    g.restore()
+   }
   }
   const opening=ease((m-.025)/.105);
   if(opening<1){g.save();g.globalAlpha=1-opening;draw(g,'mouth');g.restore()}
